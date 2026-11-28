@@ -1,0 +1,266 @@
+// ============================================================
+// ResolveAI — Centralised API client
+// All API calls go through this module. Never scatter raw
+// fetch calls across components.
+// ============================================================
+
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "/api/v1";
+const USE_MOCKS = process.env.NEXT_PUBLIC_USE_MOCKS === "true";
+
+export class ApiClientError extends Error {
+  constructor(
+    public readonly code: string,
+    message: string,
+    public readonly statusCode: number,
+    public readonly requestId?: string,
+  ) {
+    super(message);
+    this.name = "ApiClientError";
+  }
+}
+
+type RequestOptions = {
+  method?: "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
+  body?: unknown;
+  headers?: Record<string, string>;
+};
+
+async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const { method = "GET", body, headers = {} } = options;
+
+  const init: RequestInit = {
+    method,
+    credentials: "include", // send session cookie
+    headers: {
+      "Content-Type": "application/json",
+      ...headers,
+    },
+  };
+
+  if (body !== undefined) {
+    init.body = JSON.stringify(body);
+  }
+
+  const url = `${API_BASE}${path}`;
+  const response = await fetch(url, init);
+
+  if (!response.ok) {
+    let code = "UNKNOWN_ERROR";
+    let message = `Request failed with status ${response.status}`;
+    let requestId: string | undefined;
+
+    try {
+      const errorData = await response.json();
+      if (errorData?.error) {
+        code = errorData.error.code ?? code;
+        message = errorData.error.message ?? message;
+        requestId = errorData.error.request_id;
+      }
+    } catch {
+      // non-JSON error body
+    }
+
+    throw new ApiClientError(code, message, response.status, requestId);
+  }
+
+  if (response.status === 204) {
+    return undefined as T;
+  }
+
+  return response.json() as Promise<T>;
+}
+
+// ---- Auth ----
+
+export const auth = {
+  register: (data: { email: string; password: string; display_name?: string }) =>
+    request<{ user: { id: string; email: string; display_name: string } }>(
+      "/auth/register",
+      { method: "POST", body: data },
+    ),
+
+  login: (data: { email: string; password: string }) =>
+    request<{ user: { id: string; email: string; display_name: string } }>(
+      "/auth/login",
+      { method: "POST", body: data },
+    ),
+
+  logout: () => request<void>("/auth/logout", { method: "POST" }),
+
+  me: () =>
+    request<{ id: string; email: string; display_name: string; status: string }>(
+      "/auth/me",
+    ),
+};
+
+// ---- Cases ----
+
+import type {
+  Case,
+  PaginatedResponse,
+  Document,
+  ExtractedFact,
+  CaseEvent,
+  AnalysisRun,
+  Draft,
+  UploadIntent,
+  JobStatus,
+} from "@/types";
+
+export const cases = {
+  list: (params?: { status?: string; updated_after?: string }) => {
+    const qs = params
+      ? "?" + new URLSearchParams(params as Record<string, string>).toString()
+      : "";
+    return request<PaginatedResponse<Case>>(`/cases${qs}`);
+  },
+
+  get: (caseId: string) => request<Case>(`/cases/${caseId}`),
+
+  create: (data: Partial<Case>) =>
+    request<Case>("/cases", { method: "POST", body: data }),
+
+  update: (caseId: string, data: Partial<Case>) =>
+    request<Case>(`/cases/${caseId}`, { method: "PATCH", body: data }),
+
+  delete: (caseId: string) =>
+    request<{ job_id: string }>(`/cases/${caseId}`, { method: "DELETE" }),
+};
+
+// ---- Documents ----
+
+export const documents = {
+  list: (caseId: string) =>
+    request<Document[]>(`/cases/${caseId}/documents`),
+
+  get: (caseId: string, documentId: string) =>
+    request<Document>(`/cases/${caseId}/documents/${documentId}`),
+
+  createUploadIntent: (
+    caseId: string,
+    data: { filename: string; content_type: string; size_bytes: number },
+  ) =>
+    request<UploadIntent>(`/cases/${caseId}/documents/upload-intents`, {
+      method: "POST",
+      body: data,
+    }),
+
+  completeUpload: (caseId: string, documentId: string) =>
+    request<Document>(`/cases/${caseId}/documents/${documentId}/complete`, {
+      method: "POST",
+    }),
+
+  delete: (caseId: string, documentId: string) =>
+    request<void>(`/cases/${caseId}/documents/${documentId}`, {
+      method: "DELETE",
+    }),
+
+  uploadToSignedUrl: async (
+    uploadUrl: string,
+    file: File,
+    requiredHeaders: Record<string, string>,
+  ): Promise<void> => {
+    const response = await fetch(uploadUrl, {
+      method: "PUT",
+      body: file,
+      headers: {
+        "Content-Type": file.type,
+        ...requiredHeaders,
+      },
+    });
+    if (!response.ok) {
+      throw new ApiClientError(
+        "UPLOAD_FAILED",
+        "File upload to storage failed",
+        response.status,
+      );
+    }
+  },
+};
+
+// ---- Facts ----
+
+export const facts = {
+  list: (caseId: string) =>
+    request<ExtractedFact[]>(`/cases/${caseId}/facts`),
+
+  review: (
+    caseId: string,
+    factId: string,
+    data: { review_status: string; value?: string; correction_note?: string },
+  ) =>
+    request<ExtractedFact>(`/cases/${caseId}/facts/${factId}`, {
+      method: "PATCH",
+      body: data,
+    }),
+};
+
+// ---- Timeline ----
+
+export const timeline = {
+  get: (caseId: string) =>
+    request<CaseEvent[]>(`/cases/${caseId}/timeline`),
+
+  createEvent: (caseId: string, data: Partial<CaseEvent>) =>
+    request<CaseEvent>(`/cases/${caseId}/events`, { method: "POST", body: data }),
+
+  updateEvent: (caseId: string, eventId: string, data: Partial<CaseEvent>) =>
+    request<CaseEvent>(`/cases/${caseId}/events/${eventId}`, {
+      method: "PATCH",
+      body: data,
+    }),
+};
+
+// ---- Analysis ----
+
+export const analysis = {
+  start: (
+    caseId: string,
+    data: { analysis_type: string; include_draft?: boolean; language?: string },
+  ) =>
+    request<{ analysis_id: string; status: string; status_url: string }>(
+      `/cases/${caseId}/analyses`,
+      { method: "POST", body: data },
+    ),
+
+  get: (caseId: string, analysisId: string) =>
+    request<AnalysisRun>(`/cases/${caseId}/analyses/${analysisId}`),
+
+  getCitation: (caseId: string, analysisId: string, citationId: string) =>
+    request<unknown>(
+      `/cases/${caseId}/analyses/${analysisId}/citations/${citationId}`,
+    ),
+};
+
+// ---- Drafts ----
+
+export const drafts = {
+  create: (
+    caseId: string,
+    data: { draft_type: string; analysis_id: string; tone?: string; language?: string },
+  ) => request<Draft>(`/cases/${caseId}/drafts`, { method: "POST", body: data }),
+
+  update: (caseId: string, draftId: string, data: { body: string }) =>
+    request<Draft>(`/cases/${caseId}/drafts/${draftId}`, {
+      method: "PATCH",
+      body: data,
+    }),
+};
+
+// ---- Exports ----
+
+export const exports = {
+  create: (
+    caseId: string,
+    data: { type: "case_summary" | "evidence_index" | "complaint_preparation_pack" },
+  ) =>
+    request<JobStatus>(`/cases/${caseId}/exports`, { method: "POST", body: data }),
+
+  get: (caseId: string, exportId: string) =>
+    request<JobStatus & { download_url?: string }>(
+      `/cases/${caseId}/exports/${exportId}`,
+    ),
+};
+
+export { USE_MOCKS };
+
