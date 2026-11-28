@@ -1,311 +1,491 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  Upload,
-  Search,
-  FileText,
-  CheckCircle,
-  Shield,
-  BookOpen,
-  Lock,
   ArrowRight,
+  BookOpen,
+  CheckCircle2,
+  ChevronDown,
+  FileCheck2,
+  FileText,
+  Lock,
   Scale,
+  Search,
+  ShieldCheck,
+  Upload,
 } from "lucide-react";
 import { PublicNav, PublicFooter } from "@/components/layout/public-nav";
 
+export const metadata: Metadata = {
+  title: "ResolveAI — Know your rights. Find your way forward.",
+  description:
+    "Understand your consumer issues, organise your evidence, and discover practical next steps with AI powered assistance.",
+  openGraph: {
+    title: "ResolveAI — Know your rights. Find your way forward.",
+    description:
+      "Understand your consumer issues, organise your evidence, and discover practical next steps with AI powered assistance.",
+    type: "website",
+  },
+};
+
 const steps = [
   {
-    icon: FileText,
-    title: "Create a case",
+    number: "01",
+    title: "Describe your issue",
     description:
-      "Describe your consumer dispute — product, seller, issue, and what outcome you need. No legal knowledge required.",
+      "Explain what happened in ordinary language. Add purchase details, seller information, and what outcome you want.",
   },
   {
-    icon: Upload,
-    title: "Upload your evidence",
+    number: "02",
+    title: "Add relevant documents",
     description:
-      "Add invoices, warranty cards, service reports, emails, and photos. Everything stays private to you.",
+      "Upload invoices, warranty cards, service reports, emails, or photos. Accepted formats include PDF, JPEG, PNG, and TXT.",
   },
   {
-    icon: Search,
-    title: "Review extracted facts",
+    number: "03",
+    title: "Let ResolveAI analyse the information",
     description:
-      "ResolveAI reads your documents and shows what it found — dates, amounts, warranty terms. You confirm or correct each fact.",
+      "ResolveAI extracts key dates, amounts, and terms from your files, then builds a clear timeline for your review.",
   },
   {
-    icon: BookOpen,
-    title: "Get a cited assessment",
+    number: "04",
+    title: "Understand relevant rights and findings",
     description:
-      "Receive a structured analysis linking your evidence to relevant consumer-protection provisions, with clear sources.",
+      "See how your evidence relates to consumer protection provisions, with direct source references and clear uncertainty notes.",
   },
   {
-    icon: CheckCircle,
-    title: "Prepare your complaint",
+    number: "05",
+    title: "Prepare your next action",
     description:
-      "Generate and edit a draft escalation email or formal complaint letter. Review it, then act.",
+      "Generate an editable complaint draft or escalation message, review every detail yourself, and decide how to proceed.",
   },
 ];
 
 const capabilities = [
-  "PDF, JPEG, and PNG document processing",
-  "Automatic text and fact extraction with OCR",
-  "Chronological timeline from your documents",
-  "India Consumer Protection Act, 2019 coverage",
-  "Evidence-linked case assessment",
-  "Contradiction and gap detection",
-  "Editable escalation and complaint drafts",
-  "Evidence index and case summary export",
-];
-
-const privacyPoints = [
   {
-    icon: Lock,
-    title: "Your documents stay private",
+    icon: Upload,
+    title: "Document understanding",
     description:
-      "Cases are private by default. No public sharing, no social feed. Your evidence is yours.",
+      "Reads uploaded invoices, warranty cards, and service reports using OCR so you do not have to retype every detail.",
   },
   {
-    icon: Shield,
-    title: "Secure uploads",
+    icon: FileCheck2,
+    title: "Evidence organisation",
     description:
-      "Files are encrypted in transit and at rest. Processing runs in isolated workers.",
+      "Extracts dates, amounts, and claims into a structured timeline where you confirm or correct every single fact.",
+  },
+  {
+    icon: BookOpen,
+    title: "Consumer rights research",
+    description:
+      "Retrieves relevant provisions from the Consumer Protection Act, 2019 and related rules based on your situation.",
+  },
+  {
+    icon: Search,
+    title: "Source references",
+    description:
+      "Links findings back to your uploaded documents and specific legal sections so nothing feels like a black box.",
   },
   {
     icon: FileText,
-    title: "Export and delete any time",
+    title: "Complaint drafting",
     description:
-      "Export your case data or permanently delete everything — your documents, extracted text, and all derived data.",
+      "Prepares clear escalation emails and formal complaint drafts that you can edit, copy, and verify before sending.",
+  },
+  {
+    icon: CheckCircle2,
+    title: "Practical next steps",
+    description:
+      "Highlights missing information, contradictions between documents, and concrete actions you can take next.",
+  },
+];
+
+const trustPrinciples = [
+  {
+    icon: FileCheck2,
+    title: "Evidence before conclusions",
+    description:
+      "Every finding shows which user document or confirmed fact supports it, separated clearly from AI interpretation.",
+  },
+  {
+    icon: BookOpen,
+    title: "Traceable legal references",
+    description:
+      "Relevant statutory provisions are cited with section numbers. If no reliable source is found, ResolveAI says so.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Honest about uncertainty",
+    description:
+      "Missing dates, conflicting service reports, or unclear warranty terms are flagged openly instead of being glossed over.",
+  },
+  {
+    icon: Lock,
+    title: "You stay in control",
+    description:
+      "You review extracted facts, edit every draft, and choose when to act. Cases are private to your account.",
+  },
+];
+
+const faqs = [
+  {
+    q: "What is ResolveAI?",
+    a: "ResolveAI is an AI powered consumer rights assistant that helps you organise complaint details, review uploaded evidence, understand potentially applicable consumer laws, and prepare clear communications.",
+  },
+  {
+    q: "How does it analyse my documents?",
+    a: "When you upload an invoice, warranty card, or email, ResolveAI extracts the text and identifies key facts such as dates, amounts, and terms. You can confirm or reject each extracted fact before running an analysis.",
+  },
+  {
+    q: "Can it help me understand warranty and refund issues?",
+    a: "Yes. ResolveAI is built for common consumer disputes including defective products, warranty rejections, refund delays, and service deficiencies under the Consumer Protection Act, 2019.",
+  },
+  {
+    q: "Does it provide legal advice?",
+    a: "No. ResolveAI is an information and case preparation tool, not a law firm or lawyer. It provides structured guidance and source references to help you understand your options, not formal legal advice.",
+  },
+  {
+    q: "Does it file complaints on my behalf?",
+    a: "No. ResolveAI helps you prepare your case, timeline, and complaint drafts, but you review and send any communication or file any formal complaint yourself.",
+  },
+  {
+    q: "What documents can I upload?",
+    a: "You can upload PDF, JPEG, PNG, and TXT files up to 25 MB each, such as purchase invoices, warranty documents, service centre job sheets, and email screenshots.",
+  },
+  {
+    q: "How reliable are its AI generated findings?",
+    a: "Findings are grounded in your uploaded documents and retrieved legal texts, and any gaps or contradictions are highlighted. However, AI output can still be incomplete, so you should always review sources and drafts before acting.",
+  },
+  {
+    q: "What happens to my uploaded documents?",
+    a: "Your cases and documents are private to your account. You can delete individual documents or your case data whenever you choose.",
   },
 ];
 
 export default function LandingPage() {
   return (
-    <div className="flex flex-col min-h-screen bg-white">
+    <div className="flex flex-col min-h-screen bg-[#F8FAFC] text-[#111827]">
       <PublicNav />
 
-      {/* Hero */}
-      <section className="border-b border-slate-100 bg-white">
-        <div className="mx-auto max-w-6xl px-6 py-20 md:py-28">
-          <div className="max-w-3xl">
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700">
-              <Scale size={12} />
-              India Consumer Protection · Evidence-first
-            </div>
-            <h1 className="text-4xl md:text-5xl font-bold text-slate-900 leading-tight mb-5">
-              Turn scattered evidence into a
-              <span className="text-blue-600"> clear consumer case</span>
-            </h1>
-            <p className="text-lg text-slate-600 leading-relaxed mb-8 max-w-2xl">
-              ResolveAI helps you organise invoices, warranty documents, emails,
-              and service reports into a structured complaint — with facts
-              extracted, contradictions identified, and relevant consumer-law
-              provisions cited.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <Link
-                href="/register"
-                className="inline-flex items-center gap-2 rounded-md bg-blue-600 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-700 transition-colors"
-              >
-                Start a case
-                <ArrowRight size={16} />
-              </Link>
-              <Link
-                href="/#how-it-works"
-                className="inline-flex items-center gap-2 rounded-md border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
-              >
-                How it works
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
+      <main className="flex-1">
+        {/* Section 2 — Hero */}
+        <section className="bg-white border-b border-slate-200">
+          <div className="mx-auto max-w-6xl px-6 py-16 md:py-24">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+              {/* Left column */}
+              <div className="lg:col-span-6">
+                <div className="mb-4 inline-flex items-center gap-2 rounded-lg border border-[#3730A3]/20 bg-[#EEF2FF] px-3 py-1.5 text-xs font-medium text-[#3730A3]">
+                  <Scale size={14} />
+                  <span>Consumer Rights Assistant · India</span>
+                </div>
 
-      {/* Disclaimer banner */}
-      <div className="bg-amber-50 border-b border-amber-100">
-        <div className="mx-auto max-w-6xl px-6 py-3">
-          <p className="text-xs text-amber-800">
-            <strong>Important:</strong> ResolveAI is an information and
-            case-preparation tool. It is not a law firm, lawyer, or regulator.
-            It does not guarantee any outcome. Always review generated content
-            before submitting or sharing it.
-          </p>
-        </div>
-      </div>
+                <h1 className="text-4xl md:text-5xl font-semibold tracking-tight text-slate-900 leading-[1.1] max-w-[680px] [text-wrap:balance] mb-5">
+                  Know your rights.
+                  <br />
+                  Find your way forward.
+                </h1>
 
-      {/* How it works */}
-      <section id="how-it-works" className="py-20 bg-white">
-        <div className="mx-auto max-w-6xl px-6">
-          <div className="mb-12">
-            <h2 className="text-2xl font-bold text-slate-900 mb-3">
-              How it works
-            </h2>
-            <p className="text-slate-600 max-w-xl">
-              A structured workflow from first upload to complaint-ready draft.
-              Every step keeps you in control.
-            </p>
-          </div>
-          <div className="grid md:grid-cols-5 gap-0">
-            {steps.map((step, i) => {
-              const Icon = step.icon;
-              return (
-                <div key={i} className="relative flex flex-col">
-                  {/* Connector line */}
-                  {i < steps.length - 1 && (
-                    <div className="hidden md:block absolute top-5 left-1/2 w-full h-px bg-slate-100 z-0" />
-                  )}
-                  <div className="relative z-10 flex flex-col items-start px-4 py-6">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-50 border border-blue-100 mb-4">
-                      <Icon size={18} className="text-blue-600" />
+                <p className="text-base md:text-lg text-slate-600 leading-relaxed max-w-[680px] [text-wrap:pretty] mb-8">
+                  Understand your consumer issues, organise your evidence and discover practical next steps with AI powered assistance.
+                </p>
+
+                <div className="flex flex-wrap items-center gap-3 mb-6">
+                  <Link
+                    href="/register"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#3730A3] px-5 py-3 text-sm font-semibold text-white hover:bg-[#312E81] transition-colors"
+                  >
+                    Start a complaint
+                    <ArrowRight size={16} />
+                  </Link>
+                  <Link
+                    href="/#how-it-works"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+                  >
+                    See how it works
+                  </Link>
+                </div>
+
+                <p className="text-xs text-slate-500">
+                  Private by default · Evidence cited · You stay in control
+                </p>
+              </div>
+
+              {/* Right column — Realistic ResolveAI application preview */}
+              <div className="lg:col-span-6">
+                <div className="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-4 shadow-sm">
+                  <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
+                    {/* Preview header */}
+                    <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 bg-slate-50/70">
+                      <div className="min-w-0">
+                        <p className="text-xs font-mono text-slate-500">
+                          Illustrative example · CASE-2026-0418
+                        </p>
+                        <p className="text-sm font-semibold text-slate-900 truncate">
+                          Laptop display defect during warranty
+                        </p>
+                      </div>
+                      <span className="shrink-0 rounded-md bg-[#EEF2FF] px-2.5 py-1 text-xs font-medium text-[#3730A3]">
+                        Analysis ready
+                      </span>
                     </div>
-                    <span className="text-xs font-medium text-slate-400 mb-1">
-                      Step {i + 1}
-                    </span>
-                    <h3 className="text-sm font-semibold text-slate-900 mb-2">
-                      {step.title}
+
+                    {/* Preview body */}
+                    <div className="p-4 space-y-3">
+                      {/* Documents row */}
+                      <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                        <p className="text-xs font-medium text-slate-500 mb-2">
+                          Uploaded evidence (3 files)
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          {["Invoice_Mar2026.pdf", "Warranty_Card.jpg", "Service_Report.pdf"].map(
+                            (file) => (
+                              <span
+                                key={file}
+                                className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700"
+                              >
+                                <FileText size={12} className="text-slate-400" />
+                                {file}
+                              </span>
+                            ),
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Finding */}
+                      <div className="rounded-lg border border-slate-200 bg-white p-3">
+                        <div className="flex items-center justify-between gap-2 mb-1.5">
+                          <span className="text-xs font-semibold text-[#3730A3]">
+                            Supported by uploaded invoice
+                          </span>
+                          <span className="text-xs font-mono text-slate-500">
+                            CPA 2019 · §2(10)
+                          </span>
+                        </div>
+                        <p className="text-sm text-slate-800 leading-relaxed">
+                          Purchase dated 14 Mar 2026 (₹1,34,990) falls within the 1 year comprehensive warranty. Service centre claim of physical damage is disputed.
+                        </p>
+                      </div>
+
+                      {/* Next step */}
+                      <div className="rounded-lg border border-[#3730A3]/20 bg-[#EEF2FF]/60 p-3 flex items-center justify-between gap-3">
+                        <div>
+                          <p className="text-xs font-semibold text-[#3730A3]">
+                            Recommended next step
+                          </p>
+                          <p className="text-xs text-slate-700 mt-0.5">
+                            Review draft escalation email to seller support
+                          </p>
+                        </div>
+                        <span className="text-xs font-semibold text-[#3730A3] shrink-0">
+                          Open draft →
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Section 3 — Product value proposition */}
+        <section className="py-16 md:py-20 bg-[#F8FAFC] border-b border-slate-200">
+          <div className="mx-auto max-w-6xl px-6">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+              <div className="md:col-span-5">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#3730A3] mb-2">
+                  The problem
+                </p>
+                <h2 className="text-2xl md:text-3xl font-semibold text-slate-900 [text-wrap:balance]">
+                  Having the receipts is not the same as knowing what to do next.
+                </h2>
+              </div>
+              <div className="md:col-span-7 space-y-4 text-base text-slate-600 leading-relaxed [text-wrap:pretty]">
+                <p>
+                  When a product fails or a refund is delayed, most consumers are left with scattered invoices, chat screenshots, and unanswered emails. Knowing which details matter or how consumer law applies can feel overwhelming.
+                </p>
+                <p>
+                  ResolveAI brings your documents and timeline into one calm workspace, highlights what is supported by evidence, and helps you prepare a clear next step.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Section 4 — How it works */}
+        <section id="how-it-works" className="py-16 md:py-24 bg-white border-b border-slate-200">
+          <div className="mx-auto max-w-6xl px-6">
+            <div className="max-w-2xl mb-12">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#3730A3] mb-2">
+                How it works
+              </p>
+              <h2 className="text-2xl md:text-3xl font-semibold text-slate-900 [text-wrap:balance] mb-3">
+                Five clear steps from scattered files to a structured plan
+              </h2>
+              <p className="text-base text-slate-600 [text-wrap:pretty]">
+                You do not need to know legal terminology. Move at your own pace and review every detail.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
+              {steps.map((step) => (
+                <div
+                  key={step.number}
+                  className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-5 flex flex-col"
+                >
+                  <span className="text-xs font-mono font-semibold text-[#3730A3] mb-3">
+                    Step {step.number}
+                  </span>
+                  <h3 className="text-base font-semibold text-slate-900 mb-2">
+                    {step.title}
+                  </h3>
+                  <p className="text-sm text-slate-600 leading-relaxed">
+                    {step.description}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Section 5 — Product capabilities */}
+        <section id="features" className="py-16 md:py-24 bg-[#F8FAFC] border-b border-slate-200">
+          <div className="mx-auto max-w-6xl px-6">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+              <div className="lg:col-span-4">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#3730A3] mb-2">
+                  Capabilities
+                </p>
+                <h2 className="text-2xl md:text-3xl font-semibold text-slate-900 [text-wrap:balance] mb-3">
+                  Built to make every part of a complaint manageable
+                </h2>
+                <p className="text-base text-slate-600 [text-wrap:pretty]">
+                  From reading your PDFs to drafting a clear message to the seller, every tool focuses on practical clarity.
+                </p>
+              </div>
+
+              <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {capabilities.map((cap) => {
+                  const Icon = cap.icon;
+                  return (
+                    <div
+                      key={cap.title}
+                      className="rounded-xl border border-slate-200 bg-white p-5"
+                    >
+                      <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-[#EEF2FF] text-[#3730A3]">
+                        <Icon size={18} />
+                      </div>
+                      <h3 className="text-base font-semibold text-slate-900 mb-1.5">
+                        {cap.title}
+                      </h3>
+                      <p className="text-sm text-slate-600 leading-relaxed">
+                        {cap.description}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Section 6 — Trust and transparency */}
+        <section id="trust" className="py-16 md:py-24 bg-white border-b border-slate-200">
+          <div className="mx-auto max-w-6xl px-6">
+            <div className="max-w-2xl mb-12">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#3730A3] mb-2">
+                Trust and transparency
+              </p>
+              <h2 className="text-2xl md:text-3xl font-semibold text-slate-900 [text-wrap:balance] mb-3">
+                Clear about what is known, what is cited, and what is uncertain
+              </h2>
+              <p className="text-base text-slate-600 [text-wrap:pretty]">
+                ResolveAI is designed so you can inspect the evidence behind every finding rather than trusting an unexplained answer.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {trustPrinciples.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div
+                    key={item.title}
+                    className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-5"
+                  >
+                    <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-white border border-slate-200 text-slate-700">
+                      <Icon size={18} />
+                    </div>
+                    <h3 className="text-base font-semibold text-slate-900 mb-2">
+                      {item.title}
                     </h3>
-                    <p className="text-xs text-slate-500 leading-relaxed">
-                      {step.description}
+                    <p className="text-sm text-slate-600 leading-relaxed">
+                      {item.description}
                     </p>
                   </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* Capabilities */}
-      <section className="py-20 bg-slate-50 border-y border-slate-100">
-        <div className="mx-auto max-w-6xl px-6">
-          <div className="grid md:grid-cols-2 gap-12 items-center">
-            <div>
-              <h2 className="text-2xl font-bold text-slate-900 mb-3">
-                What ResolveAI handles
-              </h2>
-              <p className="text-slate-600 mb-6">
-                Built for the Indian consumer context — from warranty disputes
-                to e-commerce refund denials.
-              </p>
-              <ul className="space-y-3">
-                {capabilities.map((cap, i) => (
-                  <li key={i} className="flex items-start gap-3 text-sm text-slate-700">
-                    <CheckCircle
-                      size={16}
-                      className="text-green-500 mt-0.5 shrink-0"
-                    />
-                    {cap}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-              <div className="mb-4 flex items-center gap-2">
-                <div className="h-2.5 w-2.5 rounded-full bg-green-400" />
-                <span className="text-xs text-slate-500">
-                  Example: Warranty rejection case
-                </span>
-              </div>
-              <div className="space-y-3">
-                <div className="rounded-md bg-slate-50 border border-slate-100 p-3">
-                  <p className="text-xs font-medium text-slate-500 mb-1">
-                    Confirmed fact — from Invoice.pdf, page 1
-                  </p>
-                  <p className="text-sm text-slate-900">
-                    Purchase date: 14 March 2026 · Amount: ₹1,34,990
-                  </p>
-                </div>
-                <div className="rounded-md bg-amber-50 border border-amber-100 p-3">
-                  <p className="text-xs font-medium text-amber-600 mb-1">
-                    Needs review — from Warranty_Card.jpg
-                  </p>
-                  <p className="text-sm text-slate-900">
-                    Warranty duration: &ldquo;1 year comprehensive warranty&rdquo;
-                  </p>
-                </div>
-                <div className="rounded-md bg-blue-50 border border-blue-100 p-3">
-                  <p className="text-xs font-medium text-blue-600 mb-1">
-                    Legal reference — Consumer Protection Act, 2019 · §2(10)
-                  </p>
-                  <p className="text-sm text-slate-900">
-                    &ldquo;Defect&rdquo; means any fault, imperfection or shortcoming in
-                    quality, quantity, potency, purity or standard…
-                  </p>
-                </div>
-                <div className="rounded-md bg-red-50 border border-red-100 p-3">
-                  <p className="text-xs font-medium text-red-600 mb-1">
-                    Contradiction detected
-                  </p>
-                  <p className="text-sm text-slate-900">
-                    Service report attributes fault to physical damage. Consumer
-                    disputes this. Independent assessment not yet available.
-                  </p>
-                </div>
-              </div>
+                );
+              })}
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Privacy */}
-      <section id="privacy" className="py-20 bg-white">
-        <div className="mx-auto max-w-6xl px-6">
-          <div className="mb-12">
-            <h2 className="text-2xl font-bold text-slate-900 mb-3">
-              Private by design
-            </h2>
-            <p className="text-slate-600 max-w-xl">
-              Your complaint documents contain sensitive personal and financial
-              information. We treat them accordingly.
+        {/* Section 7 — Distinctive benefit statement */}
+        <section className="py-16 md:py-20 bg-[#F8FAFC] border-b border-slate-200">
+          <div className="mx-auto max-w-4xl px-6 text-center">
+            <p className="text-2xl md:text-4xl font-semibold text-slate-900 [text-wrap:balance] leading-tight">
+              Clarity before action. Every fact traced to your evidence, every step explained in plain language.
             </p>
           </div>
-          <div className="grid md:grid-cols-3 gap-6">
-            {privacyPoints.map((pt, i) => {
-              const Icon = pt.icon;
-              return (
-                <div
-                  key={i}
-                  className="rounded-lg border border-slate-200 bg-white p-6"
-                >
-                  <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-full bg-slate-50 border border-slate-100">
-                    <Icon size={18} className="text-slate-600" />
-                  </div>
-                  <h3 className="font-semibold text-slate-900 mb-2">
-                    {pt.title}
-                  </h3>
-                  <p className="text-sm text-slate-600">{pt.description}</p>
-                </div>
-              );
-            })}
-          </div>
-          <p className="mt-8 text-xs text-slate-500">
-            Your documents are not used to train AI models by default. Processing
-            by external AI providers is disclosed before analysis. You can export
-            or delete your data at any time.
-          </p>
-        </div>
-      </section>
+        </section>
 
-      {/* CTA */}
-      <section className="py-20 bg-blue-600">
-        <div className="mx-auto max-w-6xl px-6 text-center">
-          <h2 className="text-2xl font-bold text-white mb-3">
-            Ready to organise your complaint?
-          </h2>
-          <p className="text-blue-100 mb-8 max-w-lg mx-auto">
-            Create a free private case workspace. Upload your documents and see
-            what ResolveAI finds.
-          </p>
-          <Link
-            href="/register"
-            className="inline-flex items-center gap-2 rounded-md bg-white px-6 py-3 text-sm font-semibold text-blue-700 hover:bg-blue-50 transition-colors"
-          >
-            Start your first case
-            <ArrowRight size={16} />
-          </Link>
-          <p className="mt-4 text-xs text-blue-200">
-            Free to use during beta · No credit card required
-          </p>
-        </div>
-      </section>
+        {/* Section 8 — FAQ */}
+        <section id="faq" className="py-16 md:py-24 bg-white border-b border-slate-200">
+          <div className="mx-auto max-w-3xl px-6">
+            <div className="mb-10">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#3730A3] mb-2">
+                FAQ
+              </p>
+              <h2 className="text-2xl md:text-3xl font-semibold text-slate-900">
+                Common questions
+              </h2>
+            </div>
+
+            <div className="divide-y divide-slate-200 border-y border-slate-200">
+              {faqs.map((item) => (
+                <details key={item.q} className="group py-4">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-medium text-slate-900">
+                    <span>{item.q}</span>
+                    <ChevronDown
+                      size={18}
+                      className="shrink-0 text-slate-400 transition-transform group-open:rotate-180"
+                    />
+                  </summary>
+                  <p className="mt-3 text-sm text-slate-600 leading-relaxed pr-8">
+                    {item.a}
+                  </p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Section 9 — Final CTA */}
+        <section className="py-16 md:py-20 bg-[#3730A3]">
+          <div className="mx-auto max-w-4xl px-6 text-center">
+            <h2 className="text-2xl md:text-3xl font-semibold text-white [text-wrap:balance] mb-3">
+              Ready to organise your complaint?
+            </h2>
+            <p className="text-base text-indigo-100 max-w-xl mx-auto mb-8 [text-wrap:pretty]">
+              Create a private case workspace, upload your documents, and see what ResolveAI finds.
+            </p>
+            <Link
+              href="/register"
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-white px-6 py-3 text-sm font-semibold text-[#3730A3] hover:bg-indigo-50 transition-colors"
+            >
+              Start a complaint
+              <ArrowRight size={16} />
+            </Link>
+          </div>
+        </section>
+      </main>
 
       <PublicFooter />
     </div>
