@@ -25,12 +25,18 @@ type RequestOptions = {
   headers?: Record<string, string>;
 };
 
+const DEFAULT_TIMEOUT_MS = 30_000;
+
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { method = "GET", body, headers = {} } = options;
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), DEFAULT_TIMEOUT_MS);
 
   const init: RequestInit = {
     method,
     credentials: "include", // send session cookie
+    signal: controller.signal,
     headers: {
       "Content-Type": "application/json",
       ...headers,
@@ -42,7 +48,26 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   }
 
   const url = `${API_BASE}${path}`;
-  const response = await fetch(url, init);
+  let response: Response;
+  try {
+    response = await fetch(url, init);
+  } catch (err) {
+    clearTimeout(timeoutId);
+    if (err instanceof DOMException && err.name === "AbortError") {
+      throw new ApiClientError(
+        "REQUEST_TIMEOUT",
+        "The request timed out. Please check your connection and try again.",
+        408,
+      );
+    }
+    throw new ApiClientError(
+      "SERVICE_UNAVAILABLE",
+      "Unable to reach the server. Please check your connection or try again shortly.",
+      503,
+    );
+  } finally {
+    clearTimeout(timeoutId);
+  }
 
   if (!response.ok) {
     let code = "UNKNOWN_ERROR";
@@ -58,6 +83,15 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
       }
     } catch {
       // non-JSON error body
+    }
+
+    if (
+      response.status === 401 &&
+      typeof window !== "undefined" &&
+      !path.startsWith("/auth/login") &&
+      !path.startsWith("/auth/me")
+    ) {
+      window.dispatchEvent(new CustomEvent("auth:expired"));
     }
 
     throw new ApiClientError(code, message, response.status, requestId);
