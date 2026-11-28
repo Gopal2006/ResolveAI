@@ -1,0 +1,57 @@
+# =====================
+# ResolveAI .gitignore
+# =====================
+
+# --- Environment files (NEVER commit secrets) ---
+.env
+.env.local
+.env.*.local
+.env.production
+.env.staging
+!.env.example
+
+# --- Node / pnpm ---
+node_modules/
+.pnpm-store/
+.pnpm-debug.log*
+
+# --- Next.js ---
+frontend/.next/
+frontend/out/
+frontend/build/
+frontend/.vercel/
+
+# --- Python / FastAPI backend ---
+backend/__pycache__/
+backend/**/__pycache__/
+backend/**/*.pyc
+backend/**/*.pyo
+backend/.venv/
+backend/venv/
+backend/.pytest_cache/
+backend/.mypy_cache/
+backend/.ruff_cache/
+
+# --- Testing ---
+coverage/
+.nyc_output/
+pytest_cache/
+htmlcov/
+
+# --- OS / editors ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# --- Logs ---
+*.log
+logs/
+
+# --- Uploads / temp ---
+uploads/
+tmp/
+temp/
+
