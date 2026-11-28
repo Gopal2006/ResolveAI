@@ -16,15 +16,20 @@ export function PublicNav() {
 
   useEffect(() => {
     if (!mobileOpen) return;
+    document.body.style.overflow = "hidden";
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setMobileOpen(false);
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, [mobileOpen]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
+    <>
+      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white">
       <div className="mx-auto max-w-6xl flex items-center justify-between px-6 py-3.5">
         <Link href="/" className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#3730A3]">
@@ -71,41 +76,71 @@ export function PublicNav() {
         </button>
       </div>
 
-      {/* Full-height mobile navigation panel */}
-      {mobileOpen && (
-        <div className="md:hidden fixed inset-x-0 top-[61px] bottom-0 z-50 bg-white border-t border-slate-200 flex flex-col justify-between p-6">
-          <nav aria-label="Mobile" className="flex flex-col gap-2">
-            {navLinks.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                className="rounded-lg px-3 py-3 text-base font-medium text-slate-800 hover:bg-slate-50 transition-colors"
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
+      </header>
 
-          <div className="flex flex-col gap-3 pt-6 border-t border-slate-200">
+      {/* Full-screen mobile navigation panel */}
+      {mobileOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mobile navigation"
+          className="md:hidden fixed inset-0 z-50 bg-white flex flex-col overflow-y-auto"
+        >
+          <div className="flex items-center justify-between px-6 py-3.5 border-b border-slate-200">
             <Link
-              href="/login"
+              href="/"
               onClick={() => setMobileOpen(false)}
-              className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-center text-sm font-semibold text-slate-800 hover:bg-slate-50 transition-colors"
+              className="flex items-center gap-2.5"
             >
-              Login
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#3730A3]">
+                <Scale size={16} className="text-white" />
+              </div>
+              <span className="font-semibold text-slate-900 text-lg">ResolveAI</span>
             </Link>
-            <Link
-              href="/register"
+            <button
+              type="button"
               onClick={() => setMobileOpen(false)}
-              className="w-full rounded-lg bg-[#3730A3] px-4 py-3 text-center text-sm font-semibold text-white hover:bg-[#312E81] transition-colors"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 transition-colors"
+              aria-label="Close menu"
             >
-              Get started
-            </Link>
+              <X size={20} />
+            </button>
+          </div>
+
+          <div className="px-6 py-6 flex flex-col gap-6">
+            <nav aria-label="Mobile" className="flex flex-col gap-1">
+              {navLinks.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  className="rounded-lg px-3 py-3 text-base font-medium text-slate-900 hover:bg-slate-50 transition-colors"
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+
+            <div className="flex flex-col gap-3 pt-6 border-t border-slate-200">
+              <Link
+                href="/register"
+                onClick={() => setMobileOpen(false)}
+                className="w-full rounded-lg bg-[#3730A3] px-4 py-3 text-center text-sm font-semibold text-white hover:bg-[#312E81] transition-colors"
+              >
+                Get started
+              </Link>
+              <Link
+                href="/login"
+                onClick={() => setMobileOpen(false)}
+                className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-center text-sm font-semibold text-slate-800 hover:bg-slate-50 transition-colors"
+              >
+                Login
+              </Link>
+            </div>
           </div>
         </div>
       )}
-    </header>
+    </>
   );
 }
 
