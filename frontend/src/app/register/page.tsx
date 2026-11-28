@@ -7,7 +7,8 @@ import { useAuth } from "@/contexts/auth";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Link from "next/link";
-import { Scale, CheckCircle2 } from "lucide-react";
+import Image from "next/image";
+import { CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Alert } from "@/components/ui/alert";
@@ -125,7 +126,7 @@ export default function RegisterPage() {
           {/* Logo */}
           <Link href="/" className="flex items-center justify-center gap-2.5 mb-8">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#3730A3]">
-              <Scale size={18} className="text-white" />
+              <Image src="/favicon-32x32.png" alt="ResolveAI" width={22} height={22} className="rounded-sm" />
             </div>
             <span className="text-lg font-semibold text-slate-900">ResolveAI</span>
           </Link>

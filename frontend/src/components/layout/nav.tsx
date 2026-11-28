@@ -3,8 +3,8 @@
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import Image from "next/image";
 import {
-  Scale,
   LayoutDashboard,
   FolderOpen,
   LogOut,
@@ -49,7 +49,7 @@ export function AppNav() {
       <aside className="hidden lg:flex flex-col w-60 min-h-screen border-r border-slate-200 bg-white">
         <div className="flex items-center gap-2.5 px-5 py-5 border-b border-slate-100">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#3730A3]">
-            <Scale size={16} className="text-white" />
+            <Image src="/favicon-32x32.png" alt="ResolveAI" width={20} height={20} className="rounded-sm" />
           </div>
           <span className="font-semibold text-slate-900">ResolveAI</span>
         </div>
@@ -114,7 +114,7 @@ export function AppNav() {
       <header className="lg:hidden flex items-center justify-between px-4 py-3 border-b border-slate-200 bg-white">
         <Link href="/dashboard" className="flex items-center gap-2">
           <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#3730A3]">
-            <Scale size={14} className="text-white" />
+            <Image src="/favicon-32x32.png" alt="ResolveAI" width={18} height={18} className="rounded-sm" />
           </div>
           <span className="font-semibold text-slate-900">ResolveAI</span>
         </Link>
@@ -138,7 +138,7 @@ export function AppNav() {
             <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
                 <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#3730A3]">
-                  <Scale size={16} className="text-white" />
+                  <Image src="/favicon-32x32.png" alt="ResolveAI" width={20} height={20} className="rounded-sm" />
                 </div>
                 <span className="font-semibold text-slate-900">ResolveAI</span>
               </div>

@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Scale, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
+import Image from "next/image";
 
 const navLinks = [
   { href: "/#how-it-works", label: "How it works" },
@@ -33,7 +34,7 @@ export function PublicNav() {
       <div className="mx-auto max-w-6xl flex items-center justify-between px-6 py-3.5">
         <Link href="/" className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#3730A3]">
-            <Scale size={16} className="text-white" />
+            <Image src="/favicon-32x32.png" alt="ResolveAI" width={20} height={20} className="rounded-sm" />
           </div>
           <span className="font-semibold text-slate-900 text-lg">ResolveAI</span>
         </Link>
@@ -93,7 +94,7 @@ export function PublicNav() {
               className="flex items-center gap-2.5"
             >
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#3730A3]">
-                <Scale size={16} className="text-white" />
+                <Image src="/favicon-32x32.png" alt="ResolveAI" width={20} height={20} className="rounded-sm" />
               </div>
               <span className="font-semibold text-slate-900 text-lg">ResolveAI</span>
             </Link>
@@ -152,7 +153,7 @@ export function PublicFooter() {
           <div>
             <div className="flex items-center gap-2 mb-3">
               <div className="flex h-6 w-6 items-center justify-center rounded bg-[#3730A3]">
-                <Scale size={12} className="text-white" />
+                <Image src="/favicon-32x32.png" alt="ResolveAI" width={16} height={16} className="rounded-sm" />
               </div>
               <span className="font-semibold text-slate-900">ResolveAI</span>
             </div>

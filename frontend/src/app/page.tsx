@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import {
   ArrowRight,
   BookOpen,
@@ -8,7 +9,6 @@ import {
   FileCheck2,
   FileText,
   Lock,
-  Scale,
   Search,
   ShieldCheck,
   Upload,
@@ -174,7 +174,7 @@ export default function LandingPage() {
               {/* Left column */}
               <div className="lg:col-span-6">
                 <div className="mb-4 inline-flex items-center gap-2 rounded-lg border border-[#3730A3]/20 bg-[#EEF2FF] px-3 py-1.5 text-xs font-medium text-[#3730A3]">
-                  <Scale size={14} />
+                  <Image src="/favicon-32x32.png" alt="" width={14} height={14} className="rounded-sm" />
                   <span>Consumer Rights Assistant · India</span>
                 </div>
 
