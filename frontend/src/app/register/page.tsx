@@ -7,12 +7,18 @@ import { useAuth } from "@/contexts/auth";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Link from "next/link";
-import { Scale, CheckCircle } from "lucide-react";
+import { Scale, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Alert } from "@/components/ui/alert";
 import { GuestGuard } from "@/components/auth/auth-guard";
 import { ApiClientError } from "@/lib/api";
+
+const highlights = [
+  "Private case workspace — only you can see it",
+  "Secure document upload and extraction",
+  "Evidence-linked AI analysis with source references",
+];
 
 function RegisterForm() {
   const { register: registerUser } = useAuth();
@@ -39,20 +45,18 @@ function RegisterForm() {
     } catch (err) {
       if (err instanceof ApiClientError) {
         if (err.statusCode === 409) {
-          setServerError(
-            "An account with this email already exists. Please sign in.",
-          );
+          setServerError("An account with this email already exists. Please sign in.");
         } else {
           setServerError(err.message);
         }
       } else {
-        setServerError("An unexpected error occurred. Please try again.");
+        setServerError("Something went wrong. Please try again.");
       }
     }
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
       {serverError && <Alert variant="error">{serverError}</Alert>}
 
       <Input
@@ -93,28 +97,19 @@ function RegisterForm() {
         {...register("confirm_password")}
       />
 
-      {/* Consent note */}
-      <div className="rounded-md bg-slate-50 border border-slate-100 p-3">
+      <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-3">
         <p className="text-xs text-slate-600 leading-relaxed">
-          By creating an account you agree that your uploaded documents and case
-          information may be processed by AI systems to extract facts and
-          generate analysis. Your documents are private, encrypted, and are
-          not used for model training by default.
+          By creating an account you agree that your uploaded documents and case information may be processed by AI systems to extract facts and generate analysis. Your documents are private and are not used for model training by default.
         </p>
       </div>
 
-      <Button
-        type="submit"
-        isLoading={isSubmitting}
-        className="w-full"
-        size="lg"
-      >
+      <Button type="submit" isLoading={isSubmitting} className="w-full" size="lg">
         Create account
       </Button>
 
-      <p className="text-center text-xs text-slate-500">
+      <p className="text-center text-sm text-slate-500">
         Already have an account?{" "}
-        <Link href="/login" className="text-blue-600 font-medium hover:underline">
+        <Link href="/login" className="text-[#3730A3] font-medium hover:underline">
           Sign in
         </Link>
       </p>
@@ -125,43 +120,45 @@ function RegisterForm() {
 export default function RegisterPage() {
   return (
     <GuestGuard>
-      <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center px-4 py-12">
+      <div className="min-h-screen bg-[#F8FAFC] flex flex-col items-center justify-center px-4 py-16">
         <div className="w-full max-w-sm">
-          <Link href="/" className="flex items-center justify-center gap-2 mb-8">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600">
+          {/* Logo */}
+          <Link href="/" className="flex items-center justify-center gap-2.5 mb-8">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#3730A3]">
               <Scale size={18} className="text-white" />
             </div>
-            <span className="text-lg font-semibold text-slate-900">
-              ResolveAI
-            </span>
+            <span className="text-lg font-semibold text-slate-900">ResolveAI</span>
           </Link>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
-            <h1 className="text-xl font-bold text-slate-900 mb-1">
-              Create your account
-            </h1>
-            <p className="text-sm text-slate-500 mb-4">
-              Start your private consumer case workspace.
-            </p>
-
-            <div className="mb-5 space-y-1.5">
-              {[
-                "Private case workspace",
-                "Secure document upload",
-                "Evidence-linked AI analysis",
-              ].map((f) => (
-                <div key={f} className="flex items-center gap-2 text-xs text-slate-600">
-                  <CheckCircle size={13} className="text-green-500 shrink-0" />
-                  {f}
-                </div>
-              ))}
+          {/* Card */}
+          <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+            <div className="mb-5">
+              <h1 className="text-xl font-semibold text-slate-900 mb-1">
+                Create your account
+              </h1>
+              <p className="text-sm text-slate-500">
+                Start your private consumer complaint workspace.
+              </p>
             </div>
+
+            {/* Highlights */}
+            <ul className="mb-5 space-y-2">
+              {highlights.map((item) => (
+                <li key={item} className="flex items-start gap-2 text-xs text-slate-700">
+                  <CheckCircle2 size={14} className="text-[#15803D] mt-0.5 shrink-0" />
+                  {item}
+                </li>
+              ))}
+            </ul>
 
             <RegisterForm />
           </div>
+
+          <p className="mt-6 text-center text-xs text-slate-400">
+            ResolveAI is an information and case-preparation tool, not a law firm.
+          </p>
         </div>
       </div>
     </GuestGuard>
   );
 }
-

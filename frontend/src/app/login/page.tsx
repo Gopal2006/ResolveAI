@@ -37,18 +37,18 @@ function LoginForm() {
     } catch (err) {
       if (err instanceof ApiClientError) {
         if (err.statusCode === 401) {
-          setServerError("Invalid email or password. Please try again.");
+          setServerError("Incorrect email or password. Please try again.");
         } else {
           setServerError(err.message);
         }
       } else {
-        setServerError("An unexpected error occurred. Please try again.");
+        setServerError("Something went wrong. Please try again.");
       }
     }
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
       {serverError && <Alert variant="error">{serverError}</Alert>}
 
       <Input
@@ -60,31 +60,25 @@ function LoginForm() {
         {...register("email")}
       />
 
-      <Input
-        label="Password"
-        type="password"
-        autoComplete="current-password"
-        required
-        error={errors.password?.message}
-        {...register("password")}
-      />
+      <div className="flex flex-col gap-1">
+        <Input
+          label="Password"
+          type="password"
+          autoComplete="current-password"
+          required
+          error={errors.password?.message}
+          {...register("password")}
+        />
+      </div>
 
-      <Button
-        type="submit"
-        isLoading={isSubmitting}
-        className="w-full"
-        size="lg"
-      >
+      <Button type="submit" isLoading={isSubmitting} className="w-full" size="lg">
         Sign in
       </Button>
 
-      <p className="text-center text-xs text-slate-500">
-        Don&apos;t have an account?{" "}
-        <Link
-          href="/register"
-          className="text-blue-600 font-medium hover:underline"
-        >
-          Create one
+      <p className="text-center text-sm text-slate-500">
+        No account?{" "}
+        <Link href="/register" className="text-[#3730A3] font-medium hover:underline">
+          Create one free
         </Link>
       </p>
     </form>
@@ -94,31 +88,37 @@ function LoginForm() {
 export default function LoginPage() {
   return (
     <GuestGuard>
-      <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center px-4 py-12">
+      <div className="min-h-screen bg-[#F8FAFC] flex flex-col items-center justify-center px-4 py-16">
         <div className="w-full max-w-sm">
-          <Link href="/" className="flex items-center justify-center gap-2 mb-8">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600">
+          {/* Logo */}
+          <Link href="/" className="flex items-center justify-center gap-2.5 mb-8">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#3730A3]">
               <Scale size={18} className="text-white" />
             </div>
-            <span className="text-lg font-semibold text-slate-900">
-              ResolveAI
-            </span>
+            <span className="text-lg font-semibold text-slate-900">ResolveAI</span>
           </Link>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
-            <h1 className="text-xl font-bold text-slate-900 mb-1">
-              Sign in to your account
-            </h1>
-            <p className="text-sm text-slate-500 mb-6">
-              Access your private case workspace.
-            </p>
+          {/* Card */}
+          <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+            <div className="mb-6">
+              <h1 className="text-xl font-semibold text-slate-900 mb-1">
+                Sign in to your account
+              </h1>
+              <p className="text-sm text-slate-500">
+                Access your private case workspace.
+              </p>
+            </div>
+
             <Suspense fallback={<div className="py-8 text-center text-sm text-slate-500">Loading…</div>}>
               <LoginForm />
             </Suspense>
           </div>
+
+          <p className="mt-6 text-center text-xs text-slate-400">
+            ResolveAI is an information and case-preparation tool, not a law firm.
+          </p>
         </div>
       </div>
     </GuestGuard>
   );
 }
-
