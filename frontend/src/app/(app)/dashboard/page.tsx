@@ -10,11 +10,9 @@ import {
   Plus,
   FolderOpen,
   Clock,
-  CheckCircle2,
   AlertCircle,
-  FileText,
+  ArrowRight,
 } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
@@ -37,10 +35,10 @@ function statusBadge(status: CaseStatus) {
 function CaseCard({ c }: { c: Case }) {
   return (
     <Link href={`/cases/${c.id}`} className="block group">
-      <div className="rounded-lg border border-slate-200 bg-white p-5 hover:border-blue-200 hover:shadow-sm transition-all">
+      <div className="rounded-xl border border-slate-200 bg-white p-5 hover:border-[#3730A3]/30 hover:shadow-sm transition-all">
         <div className="flex items-start justify-between gap-3 mb-3">
           <div className="min-w-0">
-            <h3 className="text-sm font-semibold text-slate-900 group-hover:text-blue-600 truncate transition-colors">
+            <h3 className="text-sm font-semibold text-slate-900 group-hover:text-[#3730A3] truncate transition-colors">
               {c.title}
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
@@ -99,57 +97,35 @@ export default function DashboardPage() {
   const activeCases = allCases.filter((c) =>
     ["active", "waiting", "draft"].includes(c.status),
   );
-  const resolvedCases = allCases.filter((c) =>
-    ["resolved", "closed"].includes(c.status),
-  );
   const recentCases = [...allCases]
     .sort(
       (a, b) =>
         new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime(),
     )
     .slice(0, 4);
-
-  const stats = [
-    { label: "Active cases", value: activeCases.length, icon: FileText, color: "text-blue-600" },
-    { label: "Resolved", value: resolvedCases.length, icon: CheckCircle2, color: "text-green-600" },
-    { label: "Total", value: allCases.length, icon: FolderOpen, color: "text-slate-500" },
-  ];
+  const resumeCase = activeCases.sort(
+    (a, b) =>
+      new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime(),
+  )[0];
 
   return (
     <div className="p-6 lg:p-8 max-w-5xl mx-auto w-full">
       {/* Header */}
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">
-            {user?.display_name ? `Hello, ${user.display_name.split(" ")[0]}` : "Dashboard"}
+          <h1 className="text-2xl font-semibold text-slate-900">
+            {user?.display_name ? `Hello, ${user.display_name.split(" ")[0]}` : "Home"}
           </h1>
           <p className="text-sm text-slate-500 mt-1">
-            Manage your consumer complaint cases
+            Organise your consumer issue, review evidence, and prepare your next steps.
           </p>
         </div>
         <Link href="/cases/new">
           <Button>
             <Plus size={16} />
-            New case
+            Start a new complaint
           </Button>
         </Link>
-      </div>
-
-      {/* Stats */}
-      <div className="grid grid-cols-3 gap-4 mb-8">
-        {stats.map(({ label, value, icon: Icon, color }) => (
-          <Card key={label}>
-            <CardContent className="pt-5">
-              <div className="flex items-center gap-3">
-                <Icon size={18} className={color} />
-                <div>
-                  <p className="text-2xl font-bold text-slate-900">{value}</p>
-                  <p className="text-xs text-slate-500">{label}</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
       </div>
 
       {isLoading && (
@@ -171,13 +147,55 @@ export default function DashboardPage() {
 
       {!isLoading && allCases.length > 0 && (
         <div className="space-y-8">
-          {/* Recent activity */}
-          <section>
-            <div className="flex items-center gap-2 mb-4">
-              <Clock size={16} className="text-slate-400" />
-              <h2 className="text-sm font-semibold text-slate-700">
-                Recently updated
+          {/* Resume latest active case */}
+          {resumeCase && (
+            <section>
+              <h2 className="text-sm font-semibold text-slate-700 mb-3">
+                Continue where you left off
               </h2>
+              <Link
+                href={`/cases/${resumeCase.id}`}
+                className="block rounded-xl border border-[#3730A3]/20 bg-[#EEF2FF]/40 p-5 hover:border-[#3730A3]/40 transition-colors"
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 mb-1">
+                      <h3 className="text-base font-semibold text-slate-900 truncate">
+                        {resumeCase.title}
+                      </h3>
+                      {statusBadge(resumeCase.status)}
+                    </div>
+                    <p className="text-sm text-slate-600 line-clamp-2 mb-2">
+                      {resumeCase.issue_summary}
+                    </p>
+                    <p className="text-xs text-slate-500">
+                      Updated {formatDateShort(resumeCase.updated_at)}
+                    </p>
+                  </div>
+                  <span className="inline-flex items-center gap-1 text-sm font-medium text-[#3730A3] shrink-0">
+                    Open case
+                    <ArrowRight size={15} />
+                  </span>
+                </div>
+              </Link>
+            </section>
+          )}
+
+          {/* Recent cases */}
+          <section>
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <Clock size={16} className="text-slate-400" />
+                <h2 className="text-sm font-semibold text-slate-700">
+                  Recent cases
+                </h2>
+              </div>
+              <Link
+                href="/cases"
+                className="text-xs font-medium text-[#3730A3] hover:underline"
+              >
+                View all
+              </Link>
             </div>
             <div className="grid md:grid-cols-2 gap-3">
               {recentCases.map((c) => (
@@ -185,27 +203,6 @@ export default function DashboardPage() {
               ))}
             </div>
           </section>
-
-          {activeCases.length > 0 && (
-            <section>
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-sm font-semibold text-slate-700">
-                  Active cases
-                </h2>
-                <Link
-                  href="/cases"
-                  className="text-xs text-blue-600 hover:underline"
-                >
-                  View all
-                </Link>
-              </div>
-              <div className="grid md:grid-cols-2 gap-3">
-                {activeCases.map((c) => (
-                  <CaseCard key={c.id} c={c} />
-                ))}
-              </div>
-            </section>
-          )}
         </div>
       )}
     </div>

@@ -8,7 +8,6 @@ import {
   Upload,
   FileText,
   File,
-  X,
   CheckCircle2,
   Clock,
   AlertCircle,
@@ -16,7 +15,6 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { Alert } from "@/components/ui/alert";
 import { useToast } from "@/components/ui/toast";

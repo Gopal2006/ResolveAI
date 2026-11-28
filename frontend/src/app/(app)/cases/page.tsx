@@ -12,7 +12,7 @@ import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { Alert } from "@/components/ui/alert";
 import { formatDateShort } from "@/lib/utils";
 import { useState } from "react";
-import type { Case, CaseStatus } from "@/types";
+import type { CaseStatus } from "@/types";
 
 function statusBadge(status: CaseStatus) {
   const map: Record<CaseStatus, { label: string; variant: "blue" | "green" | "amber" | "slate" | "red" | "purple" }> = {
@@ -52,7 +52,7 @@ export default function CasesListPage() {
     <div className="p-6 lg:p-8 max-w-5xl mx-auto w-full">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">My Cases</h1>
+          <h1 className="text-2xl font-bold text-slate-900">My cases</h1>
           <p className="text-sm text-slate-500 mt-1">
             All your consumer complaint workspaces
           </p>
@@ -60,7 +60,7 @@ export default function CasesListPage() {
         <Link href="/cases/new">
           <Button>
             <Plus size={16} />
-            New case
+            New complaint
           </Button>
         </Link>
       </div>
@@ -76,7 +76,7 @@ export default function CasesListPage() {
           placeholder="Search cases…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full pl-9 pr-4 h-10 rounded-md border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+          className="w-full pl-9 pr-4 h-10 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#3730A3]"
         />
       </div>
 

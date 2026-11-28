@@ -14,14 +14,14 @@ import {
   FileText,
   Clock,
   Sparkles,
+  Plus,
 } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/contexts/auth";
-import { Button } from "@/components/ui/button";
 
 const navItems = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/cases", label: "My Cases", icon: FolderOpen },
+  { href: "/dashboard", label: "Home", icon: LayoutDashboard },
+  { href: "/cases", label: "My cases", icon: FolderOpen },
 ];
 
 const caseNavItems = [
@@ -48,13 +48,23 @@ export function AppNav() {
       {/* Desktop sidebar */}
       <aside className="hidden lg:flex flex-col w-60 min-h-screen border-r border-slate-200 bg-white">
         <div className="flex items-center gap-2.5 px-5 py-5 border-b border-slate-100">
-          <div className="flex h-8 w-8 items-center justify-center rounded-md bg-blue-600">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#3730A3]">
             <Scale size={16} className="text-white" />
           </div>
           <span className="font-semibold text-slate-900">ResolveAI</span>
         </div>
 
-        <nav className="flex-1 px-3 py-4 space-y-0.5">
+        <div className="px-3 pt-4 pb-2">
+          <Link
+            href="/cases/new"
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#3730A3] px-3 py-2.5 text-sm font-medium text-white hover:bg-[#312E81] transition-colors"
+          >
+            <Plus size={16} />
+            New complaint
+          </Link>
+        </div>
+
+        <nav className="flex-1 px-3 py-2 space-y-0.5">
           {navItems.map(({ href, label, icon: Icon }) => {
             const active =
               href === "/dashboard"
@@ -65,9 +75,9 @@ export function AppNav() {
                 key={href}
                 href={href}
                 className={cn(
-                  "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
+                  "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                   active
-                    ? "bg-blue-50 text-blue-700"
+                    ? "bg-[#EEF2FF] text-[#3730A3]"
                     : "text-slate-600 hover:bg-slate-50 hover:text-slate-900",
                 )}
               >
@@ -80,7 +90,7 @@ export function AppNav() {
 
         <div className="border-t border-slate-100 p-3">
           <div className="flex items-center gap-3 px-2 py-2 mb-1">
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-100 text-blue-700 text-xs font-semibold">
+            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#EEF2FF] text-[#3730A3] text-xs font-semibold">
               {initials}
             </div>
             <div className="min-w-0">
@@ -103,7 +113,7 @@ export function AppNav() {
       {/* Mobile header */}
       <header className="lg:hidden flex items-center justify-between px-4 py-3 border-b border-slate-200 bg-white">
         <Link href="/dashboard" className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-md bg-blue-600">
+          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#3730A3]">
             <Scale size={14} className="text-white" />
           </div>
           <span className="font-semibold text-slate-900">ResolveAI</span>
@@ -127,7 +137,7 @@ export function AppNav() {
           <aside className="relative flex flex-col w-72 max-w-full h-full bg-white">
             <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 items-center justify-center rounded-md bg-blue-600">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#3730A3]">
                   <Scale size={16} className="text-white" />
                 </div>
                 <span className="font-semibold text-slate-900">ResolveAI</span>
@@ -135,22 +145,36 @@ export function AppNav() {
               <button
                 onClick={() => setMobileOpen(false)}
                 className="p-1 text-slate-500"
+                aria-label="Close menu"
               >
                 <X size={20} />
               </button>
             </div>
-            <nav className="flex-1 px-3 py-4 space-y-0.5">
+            <div className="px-3 pt-4 pb-2">
+              <Link
+                href="/cases/new"
+                onClick={() => setMobileOpen(false)}
+                className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#3730A3] px-3 py-2.5 text-sm font-medium text-white hover:bg-[#312E81] transition-colors"
+              >
+                <Plus size={16} />
+                New complaint
+              </Link>
+            </div>
+            <nav className="flex-1 px-3 py-2 space-y-0.5">
               {navItems.map(({ href, label, icon: Icon }) => {
-                const active = pathname.startsWith(href);
+                const active =
+                  href === "/dashboard"
+                    ? pathname === "/dashboard"
+                    : pathname.startsWith(href);
                 return (
                   <Link
                     key={href}
                     href={href}
                     onClick={() => setMobileOpen(false)}
                     className={cn(
-                      "flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium",
+                      "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium",
                       active
-                        ? "bg-blue-50 text-blue-700"
+                        ? "bg-[#EEF2FF] text-[#3730A3]"
                         : "text-slate-600 hover:bg-slate-50",
                     )}
                   >
