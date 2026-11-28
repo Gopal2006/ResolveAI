@@ -13,7 +13,7 @@
 - [x] Root project structure: `frontend/`, `backend/`, `docs/`
 - [x] `.gitignore` and `.env.example`
 
-### Phase 2 — Frontend foundation
+### Phase 2 — Frontend foundation 
 - [x] Next.js 16 App Router with TypeScript strict mode
 - [x] Tailwind CSS 4
 - [x] Dependency installation: Zod, React Hook Form, TanStack Query, CVA, Lucide
@@ -30,8 +30,9 @@
 - [x] TanStack Query provider
 
 ### Phase 2c — Landing page
-- [x] Professional landing page with hero, how-it-works, capabilities, privacy, CTA
-- [x] Disclaimer banner (not a law firm)
+- [x] Redesigned public homepage (`/`) with two-column hero, realistic product preview, value proposition, 5-step how-it-works, capabilities, trust & transparency, benefit statement, FAQ accordion, and final CTA
+- [x] Updated `PublicNav` with responsive mobile drawer, Escape-to-close, and indigo/neutral design tokens
+- [x] Updated `PublicFooter` with structured navigation and legal disclaimer (not a law firm)
 - [x] No unsupported outcome claims
 
 ### Phase 3 — Authentication
