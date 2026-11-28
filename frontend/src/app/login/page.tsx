@@ -1,0 +1,122 @@
+"use client";
+
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { loginSchema, type LoginFormData } from "@/lib/schemas";
+import { useAuth } from "@/contexts/auth";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useState } from "react";
+import Link from "next/link";
+import { Scale } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Alert } from "@/components/ui/alert";
+import { GuestGuard } from "@/components/auth/auth-guard";
+import { ApiClientError } from "@/lib/api";
+
+function LoginForm() {
+  const { login } = useAuth();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const [serverError, setServerError] = useState<string | null>(null);
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<LoginFormData>({
+    resolver: zodResolver(loginSchema),
+  });
+
+  const onSubmit = async (data: LoginFormData) => {
+    setServerError(null);
+    try {
+      await login(data.email, data.password);
+      const redirect = searchParams.get("redirect") ?? "/dashboard";
+      router.replace(redirect);
+    } catch (err) {
+      if (err instanceof ApiClientError) {
+        if (err.statusCode === 401) {
+          setServerError("Invalid email or password. Please try again.");
+        } else {
+          setServerError(err.message);
+        }
+      } else {
+        setServerError("An unexpected error occurred. Please try again.");
+      }
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+      {serverError && <Alert variant="error">{serverError}</Alert>}
+
+      <Input
+        label="Email address"
+        type="email"
+        autoComplete="email"
+        required
+        error={errors.email?.message}
+        {...register("email")}
+      />
+
+      <Input
+        label="Password"
+        type="password"
+        autoComplete="current-password"
+        required
+        error={errors.password?.message}
+        {...register("password")}
+      />
+
+      <Button
+        type="submit"
+        isLoading={isSubmitting}
+        className="w-full"
+        size="lg"
+      >
+        Sign in
+      </Button>
+
+      <p className="text-center text-xs text-slate-500">
+        Don&apos;t have an account?{" "}
+        <Link
+          href="/register"
+          className="text-blue-600 font-medium hover:underline"
+        >
+          Create one
+        </Link>
+      </p>
+    </form>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <GuestGuard>
+      <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center px-4 py-12">
+        <div className="w-full max-w-sm">
+          <Link href="/" className="flex items-center justify-center gap-2 mb-8">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600">
+              <Scale size={18} className="text-white" />
+            </div>
+            <span className="text-lg font-semibold text-slate-900">
+              ResolveAI
+            </span>
+          </Link>
+
+          <div className="rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
+            <h1 className="text-xl font-bold text-slate-900 mb-1">
+              Sign in to your account
+            </h1>
+            <p className="text-sm text-slate-500 mb-6">
+              Access your private case workspace.
+            </p>
+            <LoginForm />
+          </div>
+        </div>
+      </div>
+    </GuestGuard>
+  );
+}
+
