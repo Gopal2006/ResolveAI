@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { loginSchema, type LoginFormData } from "@/lib/schemas";
 import { useAuth } from "@/contexts/auth";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useState, Suspense } from "react";
 import Link from "next/link";
 import { Scale } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -112,7 +112,9 @@ export default function LoginPage() {
             <p className="text-sm text-slate-500 mb-6">
               Access your private case workspace.
             </p>
-            <LoginForm />
+            <Suspense fallback={<div className="py-8 text-center text-sm text-slate-500">Loading…</div>}>
+              <LoginForm />
+            </Suspense>
           </div>
         </div>
       </div>

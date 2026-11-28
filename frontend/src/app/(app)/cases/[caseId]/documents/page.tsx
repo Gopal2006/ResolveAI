@@ -19,6 +19,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { Alert } from "@/components/ui/alert";
+import { useToast } from "@/components/ui/toast";
 import { formatBytes, formatDateShort, cn } from "@/lib/utils";
 import type { Document, DocumentStatus } from "@/types";
 
@@ -127,6 +128,7 @@ export default function DocumentsPage({
 }) {
   const { caseId } = use(params);
   const queryClient = useQueryClient();
+  const toast = useToast();
   const [uploadQueue, setUploadQueue] = useState<UploadState[]>([]);
   const [isUploading, setIsUploading] = useState(false);
 
@@ -146,16 +148,32 @@ export default function DocumentsPage({
   });
 
   const deleteMutation = useMutation({
-    mutationFn: (docId: string) => docsApi.delete(caseId, docId),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["documents", caseId] }),
+    mutationFn: (docId: string) =>
+      USE_MOCKS ? Promise.resolve() : docsApi.delete(caseId, docId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["documents", caseId] });
+      toast.success("Document removed.");
+    },
+    onError: (err) => {
+      toast.error(
+        err instanceof ApiClientError ? err.message : "Failed to remove document.",
+      );
+    },
   });
 
   const handleFiles = async (files: File[]) => {
-    const validFiles = files.filter((f) => {
-      if (!ACCEPTED_TYPES.includes(f.type)) return false;
-      if (f.size > MAX_SIZE_BYTES) return false;
-      return true;
-    });
+    const validFiles: File[] = [];
+    for (const f of files) {
+      if (!ACCEPTED_TYPES.includes(f.type)) {
+        toast.error(`"${f.name}" is not a supported file type.`);
+        continue;
+      }
+      if (f.size > MAX_SIZE_BYTES) {
+        toast.error(`"${f.name}" exceeds the 25 MB size limit.`);
+        continue;
+      }
+      validFiles.push(f);
+    }
 
     if (validFiles.length === 0) return;
 

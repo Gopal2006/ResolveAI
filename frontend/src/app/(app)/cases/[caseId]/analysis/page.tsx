@@ -1,8 +1,10 @@
 "use client";
 
 import { use, useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { analysis as analysisApi, USE_MOCKS } from "@/lib/api";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { useSearchParams, useRouter } from "next/navigation";
+import Link from "next/link";
+import { analysis as analysisApi, ApiClientError, USE_MOCKS } from "@/lib/api";
 import { MOCK_ANALYSIS } from "@/lib/mocks";
 import {
   Sparkles,
@@ -12,18 +14,26 @@ import {
   BookOpen,
   FileText,
   RefreshCw,
-  Clock,
+  FileEdit,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { Alert } from "@/components/ui/alert";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
+import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
-import type { FindingClaimType, AnalysisStatus } from "@/types";
+import type { FindingClaimType } from "@/types";
 
 function claimTypeBadge(type: FindingClaimType) {
-  const map: Record<FindingClaimType, { label: string; variant: "blue" | "green" | "amber" | "slate" | "red" | "purple"; icon: React.ReactNode }> = {
+  const map: Record<
+    FindingClaimType,
+    {
+      label: string;
+      variant: "blue" | "green" | "amber" | "slate" | "red" | "purple";
+      icon: React.ReactNode;
+    }
+  > = {
     document_fact: {
       label: "Document fact",
       variant: "green",
@@ -59,33 +69,34 @@ function claimTypeBadge(type: FindingClaimType) {
   );
 }
 
-function statusDisplay(status: AnalysisStatus) {
-  const map: Record<AnalysisStatus, { label: string; color: string }> = {
-    queued: { label: "Queued", color: "text-slate-500" },
-    running: { label: "Running…", color: "text-blue-600" },
-    succeeded: { label: "Complete", color: "text-green-600" },
-    failed: { label: "Failed", color: "text-red-600" },
-    cancelled: { label: "Cancelled", color: "text-slate-400" },
-  };
-  return map[status] ?? { label: status, color: "text-slate-500" };
-}
-
 export default function AnalysisPage({
   params,
 }: {
   params: Promise<{ caseId: string }>;
 }) {
   const { caseId } = use(params);
-  const queryClient = useQueryClient();
-  const [analysisId, setAnalysisId] = useState<string | null>(
-    USE_MOCKS ? "analysis_mock_001" : null,
-  );
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const toast = useToast();
+
+  const storageKey = `resolveai_analysis_${caseId}`;
+  const paramId = searchParams.get("analysisId");
+
+  const [analysisId, setAnalysisId] = useState<string | null>(() => {
+    if (paramId) return paramId;
+    if (typeof window !== "undefined") {
+      const saved = sessionStorage.getItem(storageKey);
+      if (saved) return saved;
+    }
+    if (USE_MOCKS) return MOCK_ANALYSIS.id;
+    return null;
+  });
 
   const startMutation = useMutation({
     mutationFn: () =>
       USE_MOCKS
         ? Promise.resolve({
-            analysis_id: "analysis_mock_001",
+            analysis_id: MOCK_ANALYSIS.id,
             status: "queued",
             status_url: "",
           })
@@ -95,10 +106,22 @@ export default function AnalysisPage({
           }),
     onSuccess: (data) => {
       setAnalysisId(data.analysis_id);
+      if (typeof window !== "undefined") {
+        sessionStorage.setItem(storageKey, data.analysis_id);
+      }
+      router.replace(`/cases/${caseId}/analysis?analysisId=${encodeURIComponent(data.analysis_id)}`);
+      toast.info("Analysis queued. Results will appear shortly.");
+    },
+    onError: (err) => {
+      toast.error(
+        err instanceof ApiClientError
+          ? err.message
+          : "Unable to start analysis. Please try again.",
+      );
     },
   });
 
-  const { data: analysisData, isLoading } = useQuery({
+  const { data: analysisData, error: analysisError } = useQuery({
     queryKey: ["analysis", caseId, analysisId],
     queryFn: () =>
       USE_MOCKS
@@ -118,32 +141,44 @@ export default function AnalysisPage({
 
   return (
     <div className="space-y-6">
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
         <div>
           <h1 className="text-xl font-bold text-slate-900">AI Case Analysis</h1>
           <p className="text-sm text-slate-500 mt-1">
             Evidence-linked assessment of your consumer complaint.
           </p>
         </div>
-        {(!analysisId || analysisData?.status === "failed") && (
-          <Button
-            onClick={() => startMutation.mutate()}
-            isLoading={startMutation.isPending}
-          >
-            <Sparkles size={15} />
-            Start analysis
-          </Button>
-        )}
-        {analysisData?.status === "succeeded" && (
-          <Button
-            variant="outline"
-            onClick={() => startMutation.mutate()}
-            isLoading={startMutation.isPending}
-          >
-            <RefreshCw size={15} />
-            Re-run analysis
-          </Button>
-        )}
+        <div className="flex flex-wrap gap-2">
+          {(!analysisId || analysisData?.status === "failed") && (
+            <Button
+              onClick={() => startMutation.mutate()}
+              isLoading={startMutation.isPending}
+            >
+              <Sparkles size={15} />
+              Start analysis
+            </Button>
+          )}
+          {analysisData?.status === "succeeded" && (
+            <>
+              <Button
+                variant="outline"
+                onClick={() => startMutation.mutate()}
+                isLoading={startMutation.isPending}
+              >
+                <RefreshCw size={15} />
+                Re-run analysis
+              </Button>
+              <Link
+                href={`/cases/${caseId}/drafts?analysisId=${encodeURIComponent(analysisData.id)}`}
+              >
+                <Button>
+                  <FileEdit size={15} />
+                  Generate draft
+                </Button>
+              </Link>
+            </>
+          )}
+        </div>
       </div>
 
       {/* Legal disclaimer */}
@@ -153,6 +188,14 @@ export default function AnalysisPage({
         Citations must be verified before you rely on them. Consult a qualified
         professional where stakes are high or deadlines apply.
       </Alert>
+
+      {analysisError && (
+        <Alert variant="error">
+          {analysisError instanceof ApiClientError
+            ? analysisError.message
+            : "Failed to load analysis results."}
+        </Alert>
+      )}
 
       {!analysisId && !startMutation.isPending && (
         <div className="rounded-xl border border-dashed border-slate-200 p-12 text-center">
@@ -192,8 +235,10 @@ export default function AnalysisPage({
 
       {analysisData?.status === "failed" && (
         <Alert variant="error">
-          The analysis could not be completed. Your case and evidence are safe.
-          Please try again, or check that critical facts have been confirmed.
+          The analysis could not be completed
+          {analysisData.error_code ? ` (${analysisData.error_code})` : ""}. Your
+          case and evidence are safe. Please try again, or check that critical
+          facts have been confirmed.
         </Alert>
       )}
 
@@ -208,7 +253,12 @@ export default function AnalysisPage({
           <div className="flex flex-wrap gap-2">
             <span className="text-xs text-slate-500 mr-1">Finding types:</span>
             {(
-              ["document_fact", "legal_information", "inference", "user_statement"] as FindingClaimType[]
+              [
+                "document_fact",
+                "legal_information",
+                "inference",
+                "user_statement",
+              ] as FindingClaimType[]
             ).map((t) => (
               <span key={t}>{claimTypeBadge(t)}</span>
             ))}
@@ -272,8 +322,11 @@ export default function AnalysisPage({
           </div>
 
           <Alert variant="info">
-            Analysis was run on {analysisData.started_at ? new Date(analysisData.started_at).toLocaleString("en-IN") : "—"}.
-            If you correct facts or add new documents, re-run the analysis to
+            Analysis was run on{" "}
+            {analysisData.started_at
+              ? new Date(analysisData.started_at).toLocaleString("en-IN")
+              : "—"}
+            . If you correct facts or add new documents, re-run the analysis to
             get an updated assessment.
           </Alert>
         </div>
@@ -281,4 +334,3 @@ export default function AnalysisPage({
     </div>
   );
 }
-

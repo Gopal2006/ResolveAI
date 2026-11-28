@@ -1,21 +1,24 @@
 "use client";
 
 import { use, useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { drafts as draftsApi, USE_MOCKS } from "@/lib/api";
+import { useMutation } from "@tanstack/react-query";
+import { useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { drafts as draftsApi, ApiClientError, USE_MOCKS } from "@/lib/api";
 import {
   FileEdit,
   Copy,
   CheckCircle2,
   Plus,
   RefreshCw,
+  Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
-import { formatDateShort } from "@/lib/utils";
+import { useToast } from "@/components/ui/toast";
+import { cn, formatDateShort } from "@/lib/utils";
+import type { Draft } from "@/types";
 
 const DRAFT_TYPES = [
   { value: "company_escalation_email", label: "Escalation email to company" },
@@ -24,7 +27,7 @@ const DRAFT_TYPES = [
   { value: "evidence_chronology", label: "Evidence chronology" },
 ];
 
-const MOCK_DRAFT = {
+const MOCK_DRAFT: Draft = {
   id: "draft_001",
   case_id: "case_mock_001",
   draft_type: "company_escalation_email",
@@ -64,10 +67,12 @@ I would appreciate a response within 7 working days.
 
 function CopyButton({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
+  const toast = useToast();
 
   const handleCopy = async () => {
     await navigator.clipboard.writeText(text);
     setCopied(true);
+    toast.success("Draft copied to clipboard.");
     setTimeout(() => setCopied(false), 2000);
   };
 
@@ -94,11 +99,24 @@ export default function DraftsPage({
   params: Promise<{ caseId: string }>;
 }) {
   const { caseId } = use(params);
-  const queryClient = useQueryClient();
-  const [selectedDraft, setSelectedDraft] = useState<typeof MOCK_DRAFT | null>(
+  const searchParams = useSearchParams();
+  const toast = useToast();
+
+  const paramAnalysisId = searchParams.get("analysisId");
+  const [analysisId] = useState<string | null>(() => {
+    if (paramAnalysisId) return paramAnalysisId;
+    if (typeof window !== "undefined") {
+      const saved = sessionStorage.getItem(`resolveai_analysis_${caseId}`);
+      if (saved) return saved;
+    }
+    if (USE_MOCKS) return "analysis_mock_001";
+    return null;
+  });
+
+  const [selectedDraft, setSelectedDraft] = useState<Draft | null>(
     USE_MOCKS ? MOCK_DRAFT : null,
   );
-  const [draftBody, setDraftBody] = useState(MOCK_DRAFT.body);
+  const [draftBody, setDraftBody] = useState(USE_MOCKS ? MOCK_DRAFT.body : "");
   const [isDirty, setIsDirty] = useState(false);
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [selectedType, setSelectedType] = useState("company_escalation_email");
@@ -109,9 +127,18 @@ export default function DraftsPage({
         ? Promise.resolve(MOCK_DRAFT)
         : draftsApi.create(caseId, { ...data, language: "en" }),
     onSuccess: (data) => {
-      setSelectedDraft(data as typeof MOCK_DRAFT);
-      setDraftBody((data as typeof MOCK_DRAFT).body);
+      setSelectedDraft(data);
+      setDraftBody(data.body);
+      setIsDirty(false);
       setShowCreateForm(false);
+      toast.success("Draft generated. Review carefully before use.");
+    },
+    onError: (err) => {
+      toast.error(
+        err instanceof ApiClientError
+          ? err.message
+          : "Failed to generate draft.",
+      );
     },
   });
 
@@ -120,7 +147,15 @@ export default function DraftsPage({
       USE_MOCKS
         ? Promise.resolve({ ...MOCK_DRAFT, body })
         : draftsApi.update(caseId, selectedDraft!.id, { body }),
-    onSuccess: () => setIsDirty(false),
+    onSuccess: () => {
+      setIsDirty(false);
+      toast.success("Draft saved.");
+    },
+    onError: (err) => {
+      toast.error(
+        err instanceof ApiClientError ? err.message : "Failed to save draft.",
+      );
+    },
   });
 
   if (!selectedDraft && !showCreateForm) {
@@ -129,7 +164,8 @@ export default function DraftsPage({
         <div>
           <h1 className="text-xl font-bold text-slate-900">Drafts</h1>
           <p className="text-sm text-slate-500 mt-1">
-            Generate and edit complaint letters, escalation emails, and summaries.
+            Generate and edit complaint letters, escalation emails, and
+            summaries.
           </p>
         </div>
 
@@ -140,14 +176,31 @@ export default function DraftsPage({
           <h2 className="text-base font-semibold text-slate-900 mb-2">
             No drafts yet
           </h2>
-          <p className="text-sm text-slate-500 max-w-sm mx-auto mb-6">
-            Run an AI analysis first, then generate a draft complaint or
-            escalation email from the findings.
-          </p>
-          <Button onClick={() => setShowCreateForm(true)}>
-            <Plus size={15} />
-            Create draft
-          </Button>
+          {analysisId ? (
+            <>
+              <p className="text-sm text-slate-500 max-w-sm mx-auto mb-6">
+                Generate a draft complaint or escalation email from your
+                completed AI analysis.
+              </p>
+              <Button onClick={() => setShowCreateForm(true)}>
+                <Plus size={15} />
+                Create draft
+              </Button>
+            </>
+          ) : (
+            <>
+              <p className="text-sm text-slate-500 max-w-sm mx-auto mb-6">
+                Run an AI analysis first so ResolveAI can ground your draft in
+                confirmed facts and legal references.
+              </p>
+              <Link href={`/cases/${caseId}/analysis`}>
+                <Button>
+                  <Sparkles size={15} />
+                  Go to AI Analysis
+                </Button>
+              </Link>
+            </>
+          )}
         </div>
       </div>
     );
@@ -160,7 +213,7 @@ export default function DraftsPage({
 
         <Alert variant="info">
           Drafts are generated from your confirmed facts and the latest
-          analysis. Run analysis first to get the best results.
+          analysis.
         </Alert>
 
         <div className="space-y-3">
@@ -193,10 +246,12 @@ export default function DraftsPage({
         <div className="flex gap-3">
           <Button
             isLoading={createMutation.isPending}
+            disabled={!analysisId}
             onClick={() =>
+              analysisId &&
               createMutation.mutate({
                 draft_type: selectedType,
-                analysis_id: "analysis_mock_001",
+                analysis_id: analysisId,
               })
             }
           >
@@ -204,6 +259,7 @@ export default function DraftsPage({
           </Button>
           <Button
             variant="outline"
+            disabled={createMutation.isPending}
             onClick={() => setShowCreateForm(false)}
           >
             Cancel
@@ -215,7 +271,7 @@ export default function DraftsPage({
 
   return (
     <div className="space-y-5">
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
         <div>
           <h1 className="text-xl font-bold text-slate-900">
             {DRAFT_TYPES.find((t) => t.value === selectedDraft!.draft_type)
@@ -266,6 +322,7 @@ export default function DraftsPage({
           </Button>
         </div>
         <textarea
+          aria-label="Complaint draft editor"
           className="w-full p-5 text-sm text-slate-900 font-mono leading-relaxed resize-none focus:outline-none min-h-[480px]"
           value={draftBody}
           onChange={(e) => {
@@ -283,4 +340,3 @@ export default function DraftsPage({
     </div>
   );
 }
-
