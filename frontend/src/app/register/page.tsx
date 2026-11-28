@@ -125,9 +125,7 @@ export default function RegisterPage() {
         <div className="w-full max-w-sm">
           {/* Logo */}
           <Link href="/" className="flex items-center justify-center gap-2.5 mb-8">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#3730A3]">
-              <Image src="/favicon-32x32.png" alt="ResolveAI" width={22} height={22} className="rounded-sm" />
-            </div>
+            <Image src="/icon-192.png" alt="ResolveAI" width={36} height={36} className="rounded-lg" />
             <span className="text-lg font-semibold text-slate-900">ResolveAI</span>
           </Link>
 

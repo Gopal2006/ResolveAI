@@ -33,9 +33,7 @@ export function PublicNav() {
       <header className="sticky top-0 z-40 border-b border-slate-200 bg-white">
       <div className="mx-auto max-w-6xl flex items-center justify-between px-6 py-3.5">
         <Link href="/" className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#3730A3]">
-            <Image src="/favicon-32x32.png" alt="ResolveAI" width={20} height={20} className="rounded-sm" />
-          </div>
+          <Image src="/icon-192.png" alt="ResolveAI" width={32} height={32} className="rounded-lg" />
           <span className="font-semibold text-slate-900 text-lg">ResolveAI</span>
         </Link>
 
@@ -93,9 +91,7 @@ export function PublicNav() {
               onClick={() => setMobileOpen(false)}
               className="flex items-center gap-2.5"
             >
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#3730A3]">
-                <Image src="/favicon-32x32.png" alt="ResolveAI" width={20} height={20} className="rounded-sm" />
-              </div>
+              <Image src="/icon-192.png" alt="ResolveAI" width={32} height={32} className="rounded-lg" />
               <span className="font-semibold text-slate-900 text-lg">ResolveAI</span>
             </Link>
             <button
@@ -152,9 +148,7 @@ export function PublicFooter() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           <div>
             <div className="flex items-center gap-2 mb-3">
-              <div className="flex h-6 w-6 items-center justify-center rounded bg-[#3730A3]">
-                <Image src="/favicon-32x32.png" alt="ResolveAI" width={16} height={16} className="rounded-sm" />
-              </div>
+              <Image src="/icon-192.png" alt="ResolveAI" width={24} height={24} className="rounded" />
               <span className="font-semibold text-slate-900">ResolveAI</span>
             </div>
             <p className="text-sm text-slate-600 max-w-xs leading-relaxed">

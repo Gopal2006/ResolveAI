@@ -48,9 +48,7 @@ export function AppNav() {
       {/* Desktop sidebar */}
       <aside className="hidden lg:flex flex-col w-60 min-h-screen border-r border-slate-200 bg-white">
         <div className="flex items-center gap-2.5 px-5 py-5 border-b border-slate-100">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#3730A3]">
-            <Image src="/favicon-32x32.png" alt="ResolveAI" width={20} height={20} className="rounded-sm" />
-          </div>
+          <Image src="/icon-192.png" alt="ResolveAI" width={32} height={32} className="rounded-lg" />
           <span className="font-semibold text-slate-900">ResolveAI</span>
         </div>
 
@@ -113,9 +111,7 @@ export function AppNav() {
       {/* Mobile header */}
       <header className="lg:hidden flex items-center justify-between px-4 py-3 border-b border-slate-200 bg-white">
         <Link href="/dashboard" className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#3730A3]">
-            <Image src="/favicon-32x32.png" alt="ResolveAI" width={18} height={18} className="rounded-sm" />
-          </div>
+          <Image src="/icon-192.png" alt="ResolveAI" width={28} height={28} className="rounded-lg" />
           <span className="font-semibold text-slate-900">ResolveAI</span>
         </Link>
         <button
@@ -137,9 +133,7 @@ export function AppNav() {
           <aside className="relative flex flex-col w-72 max-w-full h-full bg-white">
             <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#3730A3]">
-                  <Image src="/favicon-32x32.png" alt="ResolveAI" width={20} height={20} className="rounded-sm" />
-                </div>
+                <Image src="/icon-192.png" alt="ResolveAI" width={32} height={32} className="rounded-lg" />
                 <span className="font-semibold text-slate-900">ResolveAI</span>
               </div>
               <button

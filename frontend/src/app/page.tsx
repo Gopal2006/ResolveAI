@@ -174,7 +174,7 @@ export default function LandingPage() {
               {/* Left column */}
               <div className="lg:col-span-6">
                 <div className="mb-4 inline-flex items-center gap-2 rounded-lg border border-[#3730A3]/20 bg-[#EEF2FF] px-3 py-1.5 text-xs font-medium text-[#3730A3]">
-                  <Image src="/favicon-32x32.png" alt="" width={14} height={14} className="rounded-sm" />
+                  <Image src="/icon-192.png" alt="" width={16} height={16} className="rounded" />
                   <span>Consumer Rights Assistant · India</span>
                 </div>
 
