@@ -7,7 +7,7 @@ const badgeVariants = cva(
     variants: {
       variant: {
         default: "bg-slate-100 text-slate-700",
-        blue: "bg-blue-50 text-blue-700 ring-1 ring-blue-200",
+        blue: "bg-[#EEF2FF] text-[#3730A3] ring-1 ring-[#3730A3]/20",
         green: "bg-green-50 text-green-700 ring-1 ring-green-200",
         amber: "bg-amber-50 text-amber-700 ring-1 ring-amber-200",
         red: "bg-red-50 text-red-700 ring-1 ring-red-200",
