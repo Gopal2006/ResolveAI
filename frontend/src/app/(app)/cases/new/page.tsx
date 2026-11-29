@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { caseCreateSchema, type CaseCreateFormData } from "@/lib/schemas";
 import { cases as casesApi, ApiClientError } from "@/lib/api";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, type MouseEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -58,6 +58,7 @@ export default function NewCasePage() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const [serverError, setServerError] = useState<string | null>(null);
+  const [step, setStep] = useState(1);
 
   const {
     register,

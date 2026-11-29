@@ -1,32 +1,41 @@
 import * as React from "react";
 
-export type IconProps = React.SVGProps<SVGSVGElement>;
+export type IconProps = React.SVGProps<SVGSVGElement> & {
+  size?: number | string;
+};
 
 function createIcon(displayName: string, viewBox: string, content: React.ReactNode) {
   const Icon = React.forwardRef<SVGSVGElement, IconProps>(
-    ({ className = "h-4 w-4", strokeWidth = 2, ...props }, ref) => (
-      <svg
-        ref={ref}
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox={viewBox}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={strokeWidth}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-        className={className}
-        {...props}
-      >
-        {content}
-      </svg>
-    )
+    ({ className, strokeWidth = 2, size, ...props }, ref) => {
+      const hasSizeClass = className && /\b[hw]-/.test(className);
+      const resolvedClassName =
+        size || hasSizeClass ? className : `h-4 w-4 ${className ?? ""}`.trim();
+      return (
+        <svg
+          ref={ref}
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox={viewBox}
+          width={size}
+          height={size}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={strokeWidth}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+          className={resolvedClassName}
+          {...props}
+        >
+          {content}
+        </svg>
+      );
+    }
   );
   Icon.displayName = displayName;
   return Icon;
 }
 
-export const AlertCircle = createIcon("AlertCircle", "0 0 24 24", (<><g fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"><circle fill="currentColor" cx="12" cy="12" r="10"/><path fill="currentColor" d="M12 8v4m0 4h.01"/></g></>));
+export const AlertCircle = createIcon("AlertCircle", "0 0 24 24", (<><g fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/></g></>));
 export const AlertTriangle = createIcon("AlertTriangle", "0 0 24 24", (<><path fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="m21.73 18l-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3M12 9v4m0 4h.01"/></>));
 export const ArrowLeft = createIcon("ArrowLeft", "0 0 24 24", (<><path fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="m12 19l-7-7l7-7m7 7H5"/></>));
 export const ArrowRight = createIcon("ArrowRight", "0 0 24 24", (<><path fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 12h14m-7-7l7 7l-7 7"/></>));
@@ -70,3 +79,10 @@ export const Trash2 = createIcon("Trash2", "0 0 24 24", (<><path fill="none" str
 export const Upload = createIcon("Upload", "0 0 24 24", (<><path fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 3v12m5-7l-5-5l-5 5m14 7v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></>));
 export const User = createIcon("User", "0 0 24 24", (<><g fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"><path fill="currentColor" d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle fill="currentColor" cx="12" cy="7" r="4"/></g></>));
 export const X = createIcon("X", "0 0 24 24", (<><path fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M18 6L6 18M6 6l12 12"/></>));
+export const Users = createIcon("Users", "0 0 24 24", (<><g fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"><path fill="currentColor" d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle fill="currentColor" cx="9" cy="7" r="4"/><path fill="currentColor" d="M22 21v-2a4 4 0 0 0-3-3.87m-3-12a4 4 0 0 1 0 7.75"/></g></>));
+export const Briefcase = createIcon("Briefcase", "0 0 24 24", (<><g fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"><path fill="currentColor" d="M16 20H8a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2z"/><path fill="currentColor" d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" x2="12" y1="12" y2="16"/><line x1="10" x2="14" y1="14" y2="14"/></g></>));
+export const Filter = createIcon("Filter", "0 0 24 24", (<><path fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M22 3H2l8 9.46V19l4 2v-8.54z"/></>));
+export const RotateCcw = createIcon("RotateCcw", "0 0 24 24", (<><g fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"><path fill="currentColor" d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path fill="currentColor" d="M3 3v5h5"/></g></>));
+export const ExternalLink = createIcon("ExternalLink", "0 0 24 24", (<><g fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"><path fill="currentColor" d="M15 3h6v6m-11 5L21 3"/><path fill="currentColor" d="M10 3H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-4"/></g></>));
+export const ChevronUp = createIcon("ChevronUp", "0 0 24 24", (<><path fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="m18 15l-6-6l-6 6"/></>));
+export const Database = createIcon("Database", "0 0 24 24", (<><g fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"><ellipse fill="currentColor" cx="12" cy="5" rx="9" ry="3"/><path fill="currentColor" d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5"/><path fill="currentColor" d="M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3"/></g></>));

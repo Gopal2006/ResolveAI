@@ -146,7 +146,7 @@ export const auth = {
 
   login: async (data: { email: string; password: string }) => {
     const res = await request<{
-      user: { id: string; email: string; display_name: string };
+      user: { id: string; email: string; display_name: string; role: "consumer" | "admin" };
       access_token?: string;
     }>("/auth/login", { method: "POST", body: data });
     if (res.access_token) setStoredToken(res.access_token);
@@ -162,7 +162,7 @@ export const auth = {
   },
 
   me: () =>
-    request<{ id: string; email: string; display_name: string; status: string }>(
+    request<{ id: string; email: string; display_name: string; role: "consumer" | "admin"; status: string }>(
       "/auth/me",
     ),
 };
@@ -179,6 +179,13 @@ import type {
   Draft,
   UploadIntent,
   JobStatus,
+  AdminUser,
+  AdminOverviewResponse,
+  LegalSource,
+  LegalSourceVersion,
+  AdminJob,
+  AdminAuditEvent,
+  IngestLegalSourceBody,
 } from "@/types";
 
 export const cases = {
@@ -340,6 +347,95 @@ export const exports = {
     request<JobStatus & { download_url?: string }>(
       `/cases/${caseId}/exports/${exportId}`,
     ),
+};
+
+// ---- Admin ----
+
+export const admin = {
+  overview: () => request<AdminOverviewResponse>("/admin/overview"),
+
+  users: {
+    list: (params?: {
+      page?: number;
+      per_page?: number;
+      role?: "consumer" | "admin";
+      status?: "active" | "disabled";
+      search?: string;
+    }) => {
+      const qs = params
+        ? "?" + new URLSearchParams(
+            Object.fromEntries(
+              Object.entries(params)
+                .filter(([, v]) => v !== undefined && v !== "")
+                .map(([k, v]) => [k, String(v)])
+            )
+          ).toString()
+        : "";
+      return request<PaginatedResponse<AdminUser>>(`/admin/users${qs}`);
+    },
+    update: (userId: string, data: { role?: "consumer" | "admin"; status?: "active" | "disabled" }) =>
+      request<AdminUser>(`/admin/users/${userId}`, { method: "PATCH", body: data }),
+  },
+
+  legalSources: {
+    list: () => request<LegalSource[]>("/admin/legal-sources"),
+    ingest: (data: IngestLegalSourceBody) =>
+      request<LegalSourceVersion>("/admin/legal-sources", { method: "POST", body: data }),
+    seed: () =>
+      request<{ seeded_versions: number }>("/admin/legal-sources/seed", { method: "POST" }),
+    updateVersion: (
+      sourceId: string,
+      versionId: string,
+      data: { status: "current" | "upcoming" | "superseded" | "withdrawn"; review_notes?: string },
+    ) =>
+      request<LegalSourceVersion>(
+        `/admin/legal-sources/${sourceId}/versions/${versionId}`,
+        { method: "PATCH", body: data },
+      ),
+  },
+
+  jobs: {
+    list: (params?: {
+      page?: number;
+      per_page?: number;
+      status?: "queued" | "running" | "succeeded" | "failed";
+      job_type?: string;
+    }) => {
+      const qs = params
+        ? "?" + new URLSearchParams(
+            Object.fromEntries(
+              Object.entries(params)
+                .filter(([, v]) => v !== undefined && v !== "")
+                .map(([k, v]) => [k, String(v)])
+            )
+          ).toString()
+        : "";
+      return request<PaginatedResponse<AdminJob>>(`/admin/jobs${qs}`);
+    },
+    retry: (jobId: string) =>
+      request<AdminJob>(`/admin/jobs/${jobId}/retry`, { method: "POST" }),
+  },
+
+  auditEvents: {
+    list: (params?: {
+      page?: number;
+      per_page?: number;
+      action?: string;
+      actor_user_id?: string;
+      target_type?: string;
+    }) => {
+      const qs = params
+        ? "?" + new URLSearchParams(
+            Object.fromEntries(
+              Object.entries(params)
+                .filter(([, v]) => v !== undefined && v !== "")
+                .map(([k, v]) => [k, String(v)])
+            )
+          ).toString()
+        : "";
+      return request<PaginatedResponse<AdminAuditEvent>>(`/admin/audit-events${qs}`);
+    },
+  },
 };
 
 export { USE_MOCKS };

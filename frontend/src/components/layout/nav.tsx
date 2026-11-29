@@ -15,6 +15,7 @@ import {
   Clock,
   Sparkles,
   Plus,
+  ShieldCheck,
 } from "@/components/icons";
 import { useState } from "react";
 import { useAuth } from "@/contexts/auth";
@@ -33,6 +34,7 @@ const caseNavItems = [
 
 export function AppNav() {
   const { user, logout } = useAuth();
+  const isAdmin = user?.role === "admin";
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -98,6 +100,15 @@ export function AppNav() {
               <p className="text-xs text-slate-500 truncate">{user?.email}</p>
             </div>
           </div>
+          {isAdmin && (
+            <Link
+              href="/admin"
+              className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm text-[#3730A3] hover:bg-[#EEF2FF] transition-colors mb-0.5"
+            >
+              <ShieldCheck size={15} />
+              Admin panel
+            </Link>
+          )}
           <button
             onClick={() => logout()}
             className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors"

@@ -193,3 +193,126 @@ export interface PaginatedResponse<T> {
   per_page: number;
 }
 
+// ---- Admin types ----
+
+export interface AdminUser {
+  id: string;
+  email: string;
+  display_name: string;
+  role: "consumer" | "admin";
+  status: "active" | "disabled";
+  cases_count: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AdminOverviewResponse {
+  users: {
+    total: number;
+    active: number;
+    disabled: number;
+    admins: number;
+    consumers: number;
+  };
+  cases: {
+    total: number;
+    draft: number;
+    active: number;
+    waiting: number;
+    resolved: number;
+    closed: number;
+    archived: number;
+  };
+  documents: {
+    total: number;
+    ready: number;
+    processing: number;
+    failed: number;
+  };
+  analyses: {
+    total: number;
+    succeeded: number;
+    failed: number;
+    queued_or_running: number;
+  };
+  jobs: {
+    queued: number;
+    running: number;
+    succeeded: number;
+    failed: number;
+  };
+  legal_sources: {
+    sources_count: number;
+    current_versions_count: number;
+    upcoming_versions_count: number;
+    chunks_count: number;
+  };
+}
+
+export interface LegalSourceVersion {
+  id: string;
+  version_label: string;
+  published_at: string | null;
+  effective_from: string | null;
+  effective_to: string | null;
+  retrieved_at: string | null;
+  status: "current" | "upcoming" | "superseded" | "withdrawn";
+  content_sha256: string | null;
+  last_checked_at: string | null;
+  reviewed_by: string | null;
+}
+
+export interface LegalSource {
+  id: string;
+  document_identifier: string;
+  canonical_title: string;
+  source_type: "act" | "rule" | "regulation" | "guideline" | "notification" | "procedural";
+  issuing_authority: string;
+  jurisdiction: string;
+  canonical_url: string;
+  versions: LegalSourceVersion[];
+}
+
+export interface AdminJob {
+  id: string;
+  job_type: string;
+  target_id: string;
+  case_id: string | null;
+  status: "queued" | "running" | "succeeded" | "failed";
+  retry_count: number;
+  completed_units: number | null;
+  total_units: number | null;
+  error: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AdminAuditEvent {
+  id: string;
+  actor_user_id: string | null;
+  case_id: string | null;
+  action: string;
+  target_type: string;
+  target_id: string;
+  outcome: string;
+  request_id: string | null;
+  metadata: Record<string, unknown> | null;
+  created_at: string;
+}
+
+export interface IngestLegalSourceBody {
+  document_identifier: string;
+  canonical_title: string;
+  source_type: "act" | "rule" | "regulation" | "guideline" | "notification" | "procedural";
+  issuing_authority: string;
+  jurisdiction?: string;
+  canonical_url: string;
+  version_label: string;
+  published_at?: string;
+  effective_from?: string;
+  effective_to?: string;
+  status?: "current" | "upcoming" | "superseded" | "withdrawn";
+  review_notes?: string;
+  raw_text: string;
+}
+

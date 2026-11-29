@@ -13,6 +13,7 @@ interface User {
   id: string;
   email: string;
   display_name: string;
+  role: "consumer" | "admin";
   status: string;
 }
 
@@ -39,7 +40,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const refresh = useCallback(async () => {
     try {
       const me = await auth.me();
-      setUser(me);
+      setUser(me as User);
     } catch {
       setUser(null);
     } finally {
@@ -62,8 +63,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const login = useCallback(
     async (email: string, password: string) => {
-      const result = await auth.login({ email, password });
-      setUser({ ...result.user, status: "active" });
+      await auth.login({ email, password });
+      // Fetch full user object (includes role) after login
+      const me = await auth.me();
+      setUser(me as User);
     },
     [],
   );
@@ -79,7 +82,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const register = useCallback(
     async (data: { email: string; password: string; display_name: string }) => {
       const result = await auth.register(data);
-      setUser({ ...result.user, status: "active" });
+      setUser({ ...result.user, role: "consumer", status: "active" });
     },
     [],
   );
