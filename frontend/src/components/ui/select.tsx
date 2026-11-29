@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 import { SelectHTMLAttributes, forwardRef } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown } from "@/components/icons";
 
 export interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
   error?: string;

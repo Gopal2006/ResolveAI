@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { AlertCircle, Info, CheckCircle2, AlertTriangle } from "lucide-react";
+import { AlertCircle, Info, CheckCircle2, AlertTriangle } from "@/components/icons";
 
 type AlertVariant = "info" | "success" | "warning" | "error";
 
