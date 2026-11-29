@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FileText, Clock, Sparkles, FileEdit } from "lucide-react";
+import { FileText, Clock, Sparkles, FileEdit } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { Breadcrumb } from "@/components/layout/nav";
 
