@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, FileQuestion } from "lucide-react";
+import { ArrowLeft, FileQuestion } from "@/components/icons";
 import { PublicNav, PublicFooter } from "@/components/layout/public-nav";
 
 export default function NotFound() {
