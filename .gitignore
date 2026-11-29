@@ -28,9 +28,12 @@ backend/**/*.pyc
 backend/**/*.pyo
 backend/.venv/
 backend/venv/
-backend/.pytest_cache/
-backend/.mypy_cache/
-backend/.ruff_cache/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.uv-cache/
+.local_storage/
+*.db
 
 # --- Testing ---
 coverage/

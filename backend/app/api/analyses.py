@@ -21,11 +21,22 @@ from app.security.ownership import verify_case_ownership
 from app.security.rate_limit import enforce_rate_limit
 from app.services.analysis_service import (
     get_analysis_run,
+    list_case_analyses,
     resolve_analysis_citation,
     start_case_analysis,
 )
 
 router = APIRouter(prefix="/cases/{case_id}/analyses", tags=["analyses"])
+
+
+@router.get("", response_model=list[AnalysisRunResponse])
+async def list_analyses(
+    case_id: uuid.UUID,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> list[AnalysisRunResponse]:
+    case = await verify_case_ownership(case_id, current_user, db)
+    return await list_case_analyses(db, case_id=case.id)
 
 
 @router.post("", response_model=AnalysisStartResponse, status_code=status.HTTP_202_ACCEPTED)

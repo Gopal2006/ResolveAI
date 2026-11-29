@@ -1,10 +1,15 @@
 "use client";
 
 import { use, useState } from "react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { drafts as draftsApi, ApiClientError, USE_MOCKS } from "@/lib/api";
+import {
+  analysis as analysisApi,
+  drafts as draftsApi,
+  ApiClientError,
+  USE_MOCKS,
+} from "@/lib/api";
 import {
   FileEdit,
   Copy,
@@ -101,9 +106,10 @@ export default function DraftsPage({
   const { caseId } = use(params);
   const searchParams = useSearchParams();
   const toast = useToast();
+  const queryClient = useQueryClient();
 
   const paramAnalysisId = searchParams.get("analysisId");
-  const [analysisId] = useState<string | null>(() => {
+  const [explicitAnalysisId] = useState<string | null>(() => {
     if (paramAnalysisId) return paramAnalysisId;
     if (typeof window !== "undefined") {
       const saved = sessionStorage.getItem(`resolveai_analysis_${caseId}`);
@@ -113,11 +119,30 @@ export default function DraftsPage({
     return null;
   });
 
+  const { data: fetchedDrafts, isLoading: draftsLoading } = useQuery({
+    queryKey: ["drafts", caseId],
+    queryFn: () =>
+      USE_MOCKS ? Promise.resolve([MOCK_DRAFT]) : draftsApi.list(caseId),
+  });
+
+  const { data: analysesList } = useQuery({
+    queryKey: ["analyses", caseId],
+    queryFn: () => (USE_MOCKS ? Promise.resolve([]) : analysisApi.list(caseId)),
+    enabled: !explicitAnalysisId,
+  });
+
+  const analysisId =
+    explicitAnalysisId ??
+    analysesList?.find((a) => a.status === "succeeded")?.id ??
+    null;
+
   const [selectedDraft, setSelectedDraft] = useState<Draft | null>(
     USE_MOCKS ? MOCK_DRAFT : null,
   );
-  const [draftBody, setDraftBody] = useState(USE_MOCKS ? MOCK_DRAFT.body : "");
-  const [isDirty, setIsDirty] = useState(false);
+  const activeDraft = selectedDraft ?? fetchedDrafts?.[0] ?? null;
+  const [editedBody, setEditedBody] = useState<string | null>(null);
+  const draftBody = editedBody ?? activeDraft?.body ?? "";
+  const isDirty = editedBody !== null && editedBody !== (activeDraft?.body ?? "");
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [selectedType, setSelectedType] = useState("company_escalation_email");
 
@@ -128,9 +153,9 @@ export default function DraftsPage({
         : draftsApi.create(caseId, { ...data, language: "en" }),
     onSuccess: (data) => {
       setSelectedDraft(data);
-      setDraftBody(data.body);
-      setIsDirty(false);
+      setEditedBody(null);
       setShowCreateForm(false);
+      queryClient.invalidateQueries({ queryKey: ["drafts", caseId] });
       toast.success("Draft generated. Review carefully before use.");
     },
     onError: (err) => {
@@ -146,9 +171,11 @@ export default function DraftsPage({
     mutationFn: (body: string) =>
       USE_MOCKS
         ? Promise.resolve({ ...MOCK_DRAFT, body })
-        : draftsApi.update(caseId, selectedDraft!.id, { body }),
-    onSuccess: () => {
-      setIsDirty(false);
+        : draftsApi.update(caseId, activeDraft!.id, { body }),
+    onSuccess: (updated) => {
+      setSelectedDraft(updated);
+      setEditedBody(null);
+      queryClient.invalidateQueries({ queryKey: ["drafts", caseId] });
       toast.success("Draft saved.");
     },
     onError: (err) => {
@@ -158,7 +185,15 @@ export default function DraftsPage({
     },
   });
 
-  if (!selectedDraft && !showCreateForm) {
+  if (draftsLoading && !activeDraft && !showCreateForm) {
+    return (
+      <div className="py-12 text-center text-sm text-slate-500">
+        Loading drafts…
+      </div>
+    );
+  }
+
+  if (!activeDraft && !showCreateForm) {
     return (
       <div className="space-y-6">
         <div>
@@ -274,12 +309,12 @@ export default function DraftsPage({
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
         <div>
           <h1 className="text-xl font-bold text-slate-900">
-            {DRAFT_TYPES.find((t) => t.value === selectedDraft!.draft_type)
+            {DRAFT_TYPES.find((t) => t.value === activeDraft!.draft_type)
               ?.label ?? "Draft"}
           </h1>
           <p className="text-sm text-slate-500 mt-1">
-            Generated {formatDateShort(selectedDraft!.created_at)} · Version{" "}
-            {selectedDraft!.version}
+            Generated {formatDateShort(activeDraft!.created_at)} · Version{" "}
+            {activeDraft!.version}
           </p>
         </div>
         <div className="flex gap-2">
@@ -294,6 +329,31 @@ export default function DraftsPage({
           </Button>
         </div>
       </div>
+
+      {fetchedDrafts && fetchedDrafts.length > 1 && (
+        <div className="flex flex-wrap gap-2">
+          {fetchedDrafts.map((d) => (
+            <button
+              key={d.id}
+              type="button"
+              onClick={() => {
+                setSelectedDraft(d);
+                setEditedBody(null);
+              }}
+              className={cn(
+                "px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors",
+                activeDraft?.id === d.id
+                  ? "bg-blue-50 border-blue-300 text-blue-700"
+                  : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50",
+              )}
+            >
+              {DRAFT_TYPES.find((t) => t.value === d.draft_type)?.label ??
+                d.draft_type}{" "}
+              (v{d.version})
+            </button>
+          ))}
+        </div>
+      )}
 
       <Alert variant="warning">
         <strong>Review before use:</strong> This draft was generated by AI
@@ -326,8 +386,7 @@ export default function DraftsPage({
           className="w-full p-5 text-sm text-slate-900 font-mono leading-relaxed resize-none focus:outline-none min-h-[480px]"
           value={draftBody}
           onChange={(e) => {
-            setDraftBody(e.target.value);
-            setIsDirty(true);
+            setEditedBody(e.target.value);
           }}
           spellCheck
         />

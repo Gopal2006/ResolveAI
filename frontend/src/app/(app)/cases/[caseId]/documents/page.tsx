@@ -25,10 +25,26 @@ const ACCEPTED_TYPES = [
   "application/pdf",
   "image/jpeg",
   "image/png",
-  "image/jpg",
   "text/plain",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "message/rfc822",
 ];
 const MAX_SIZE_BYTES = 25 * 1024 * 1024; // 25MB
+
+function resolveFileMediaType(file: File): string {
+  if (file.type === "image/jpg") return "image/jpeg";
+  if (file.type) return file.type;
+  const lower = file.name.toLowerCase();
+  if (lower.endsWith(".pdf")) return "application/pdf";
+  if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) return "image/jpeg";
+  if (lower.endsWith(".png")) return "image/png";
+  if (lower.endsWith(".txt")) return "text/plain";
+  if (lower.endsWith(".docx")) {
+    return "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+  }
+  if (lower.endsWith(".eml")) return "message/rfc822";
+  return "";
+}
 
 function docStatusBadge(status: DocumentStatus) {
   const map: Record<DocumentStatus, { label: string; variant: "blue" | "green" | "amber" | "slate" | "red" | "purple"; icon: React.ReactNode }> = {
@@ -90,9 +106,12 @@ function UploadDropzone({
         ref={fileRef}
         type="file"
         multiple
-        accept={ACCEPTED_TYPES.join(",")}
+        accept=".pdf,.jpg,.jpeg,.png,.txt,.docx,.eml"
         className="absolute inset-0 opacity-0 cursor-pointer"
-        onChange={(e) => onFiles(Array.from(e.target.files ?? []))}
+        onChange={(e) => {
+          onFiles(Array.from(e.target.files ?? []));
+          e.target.value = "";
+        }}
         disabled={isUploading}
       />
       <div className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 border border-blue-100 mb-4">
@@ -102,7 +121,7 @@ function UploadDropzone({
         Drop files here, or click to browse
       </p>
       <p className="text-xs text-slate-500">
-        PDF, JPEG, PNG, TXT — up to 25 MB each
+        PDF, JPEG, PNG, DOCX, EML, TXT — up to 25 MB each
       </p>
       {isUploading && (
         <div className="mt-4 flex items-center gap-2 text-xs text-blue-600">
@@ -162,8 +181,13 @@ export default function DocumentsPage({
   const handleFiles = async (files: File[]) => {
     const validFiles: File[] = [];
     for (const f of files) {
-      if (!ACCEPTED_TYPES.includes(f.type)) {
+      const mediaType = resolveFileMediaType(f);
+      if (!ACCEPTED_TYPES.includes(mediaType)) {
         toast.error(`"${f.name}" is not a supported file type.`);
+        continue;
+      }
+      if (f.size === 0) {
+        toast.error(`"${f.name}" is empty.`);
         continue;
       }
       if (f.size > MAX_SIZE_BYTES) {
@@ -199,16 +223,17 @@ export default function DocumentsPage({
       }
 
       try {
+        const mediaType = resolveFileMediaType(file);
         const intent = await docsApi.createUploadIntent(caseId, {
           filename: file.name,
-          content_type: file.type,
+          content_type: mediaType,
           size_bytes: file.size,
         });
 
         await docsApi.uploadToSignedUrl(
           intent.upload_url,
           file,
-          intent.required_headers,
+          { "Content-Type": mediaType, ...intent.required_headers },
         );
         await docsApi.completeUpload(caseId, intent.document_id);
 

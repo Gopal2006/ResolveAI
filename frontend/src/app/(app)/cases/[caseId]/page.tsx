@@ -437,7 +437,9 @@ export default function CaseOverviewPage({
                 ...(c.seller_name ? [{ icon: Building2, label: "Seller", value: c.seller_name }] : []),
                 ...(c.manufacturer_name ? [{ icon: Building2, label: "Manufacturer", value: c.manufacturer_name }] : []),
                 ...(c.purchase_date ? [{ icon: Calendar, label: "Purchase date", value: formatDateShort(c.purchase_date) }] : []),
-                ...(c.location ? [{ icon: MapPin, label: "Location", value: `${c.location.city}, ${c.location.state}` }] : []),
+                ...(c.location && (c.location.city || c.location.state)
+                  ? [{ icon: MapPin, label: "Location", value: [c.location.city, c.location.state].filter(Boolean).join(", ") }]
+                  : []),
                 { icon: Target, label: "Requested outcome", value: outcomeLabels[c.requested_outcome] ?? c.requested_outcome },
               ] as Array<{ icon: React.ComponentType<{ size?: number; className?: string }>; label: string; value: string }>
             ).map(({ icon: Icon, label, value }) => (

@@ -22,5 +22,8 @@ def get_storage_provider() -> StorageProvider:
     if settings.storage_backend == "local" or (
         settings.environment in {"development", "test"} and not settings.has_valid_s3_credentials
     ):
-        return LocalStorageProvider(settings.local_storage_dir)
+        return LocalStorageProvider(
+            settings.local_storage_dir,
+            base_url=settings.backend_public_url,
+        )
     return SupabaseS3StorageProvider(settings)

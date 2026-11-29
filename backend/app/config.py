@@ -1,10 +1,11 @@
 """Application settings loaded from environment variables."""
 
+import os
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import field_validator
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT_ENV_PATH = Path(__file__).resolve().parents[2] / ".env"
@@ -25,9 +26,11 @@ class Settings(BaseSettings):
     log_level: str = "info"
     app_name: str = "ResolveAI API"
     api_v1_prefix: str = "/api/v1"
+    backend_public_url: str = "http://localhost:8000"
 
     # Database
     database_url: str = "postgresql+asyncpg://user:password@localhost:5432/resolveai"
+    internal_database_url: str = ""
 
     # Redis
     redis_url: str = "redis://localhost:6379/0"
@@ -70,12 +73,17 @@ class Settings(BaseSettings):
     cors_allowed_origins: str = "http://localhost:3000"
 
     # Rate limits (requests per window)
+    rate_limit_global_requests: int = 120
+    rate_limit_global_window_seconds: int = 60
     rate_limit_auth_requests: int = 20
     rate_limit_auth_window_seconds: int = 60
     rate_limit_ai_requests: int = 10
     rate_limit_ai_window_seconds: int = 60
     rate_limit_upload_requests: int = 30
     rate_limit_upload_window_seconds: int = 60
+
+    # Demo seeding (when true, seeds evaluator demo account & cases on startup)
+    seed_demo_data: bool = False
 
     @field_validator("jwt_secret", mode="before")
     @classmethod
@@ -85,15 +93,24 @@ class Settings(BaseSettings):
             return "resolveai-dev-jwt-secret-key-minimum-32-bytes-long"
         return value
 
-    @field_validator("database_url", mode="before")
+    @field_validator("database_url", "internal_database_url", mode="before")
     @classmethod
     def normalize_async_database_url(cls, value: str) -> str:
         """Ensure postgresql:// URLs use asyncpg driver for SQLAlchemy async."""
+        if not value:
+            return value
         if value.startswith("postgresql://"):
             return value.replace("postgresql://", "postgresql+asyncpg://", 1)
         if value.startswith("postgres://"):
             return value.replace("postgres://", "postgresql+asyncpg://", 1)
         return value
+
+    @model_validator(mode="after")
+    def select_render_internal_db(self) -> "Settings":
+        """Use Render internal DB URL automatically when running inside Render."""
+        if (os.environ.get("RENDER") or os.environ.get("RENDER_SERVICE_ID")) and self.internal_database_url:
+            self.database_url = self.internal_database_url
+        return self
 
     @property
     def cors_origins_list(self) -> list[str]:

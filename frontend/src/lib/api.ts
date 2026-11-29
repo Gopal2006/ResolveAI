@@ -4,8 +4,33 @@
 // fetch calls across components.
 // ============================================================
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "/api/v1";
+const API_BASE = (
+  process.env.NEXT_PUBLIC_API_BASE_URL ?? "/api/v1"
+).replace(/\/+$/, "");
 const USE_MOCKS = process.env.NEXT_PUBLIC_USE_MOCKS === "true";
+const TOKEN_STORAGE_KEY = "resolveai_access_token";
+
+function getStoredToken(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.sessionStorage.getItem(TOKEN_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function setStoredToken(token: string | null): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (token) {
+      window.sessionStorage.setItem(TOKEN_STORAGE_KEY, token);
+    } else {
+      window.sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
 
 export class ApiClientError extends Error {
   constructor(
@@ -33,12 +58,14 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), DEFAULT_TIMEOUT_MS);
 
+  const token = getStoredToken();
   const init: RequestInit = {
     method,
     credentials: "include", // send session cookie
     signal: controller.signal,
     headers: {
       "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...headers,
     },
   };
@@ -91,6 +118,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
       !path.startsWith("/auth/login") &&
       !path.startsWith("/auth/me")
     ) {
+      setStoredToken(null);
       window.dispatchEvent(new CustomEvent("auth:expired"));
     }
 
@@ -107,19 +135,31 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
 // ---- Auth ----
 
 export const auth = {
-  register: (data: { email: string; password: string; display_name?: string }) =>
-    request<{ user: { id: string; email: string; display_name: string } }>(
-      "/auth/register",
-      { method: "POST", body: data },
-    ),
+  register: async (data: { email: string; password: string; display_name?: string }) => {
+    const res = await request<{
+      user: { id: string; email: string; display_name: string };
+      access_token?: string;
+    }>("/auth/register", { method: "POST", body: data });
+    if (res.access_token) setStoredToken(res.access_token);
+    return res;
+  },
 
-  login: (data: { email: string; password: string }) =>
-    request<{ user: { id: string; email: string; display_name: string } }>(
-      "/auth/login",
-      { method: "POST", body: data },
-    ),
+  login: async (data: { email: string; password: string }) => {
+    const res = await request<{
+      user: { id: string; email: string; display_name: string };
+      access_token?: string;
+    }>("/auth/login", { method: "POST", body: data });
+    if (res.access_token) setStoredToken(res.access_token);
+    return res;
+  },
 
-  logout: () => request<void>("/auth/logout", { method: "POST" }),
+  logout: async () => {
+    try {
+      await request<void>("/auth/logout", { method: "POST" });
+    } finally {
+      setStoredToken(null);
+    }
+  },
 
   me: () =>
     request<{ id: string; email: string; display_name: string; status: string }>(
@@ -248,6 +288,9 @@ export const timeline = {
 // ---- Analysis ----
 
 export const analysis = {
+  list: (caseId: string) =>
+    request<AnalysisRun[]>(`/cases/${caseId}/analyses`),
+
   start: (
     caseId: string,
     data: { analysis_type: string; include_draft?: boolean; language?: string },
@@ -269,6 +312,9 @@ export const analysis = {
 // ---- Drafts ----
 
 export const drafts = {
+  list: (caseId: string) =>
+    request<Draft[]>(`/cases/${caseId}/drafts`),
+
   create: (
     caseId: string,
     data: { draft_type: string; analysis_id: string; tone?: string; language?: string },

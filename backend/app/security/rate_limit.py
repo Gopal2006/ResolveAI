@@ -1,12 +1,22 @@
-"""Redis-backed sliding-window rate limiter."""
+"""Redis-backed sliding-window rate limiter with standard rate-limit headers."""
 
 import time
 import uuid
+from dataclasses import dataclass
 
 from fastapi import status
 from redis.asyncio import Redis
 
 from app.middleware.error_handler import AppError
+
+
+@dataclass(frozen=True)
+class RateLimitResult:
+    """Rate limit evaluation metadata for response headers."""
+
+    limit: int
+    remaining: int
+    reset_at: int
 
 
 async def enforce_rate_limit(
@@ -16,10 +26,11 @@ async def enforce_rate_limit(
     identifier: str,
     max_requests: int,
     window_seconds: int,
-) -> None:
+) -> RateLimitResult:
     """Enforce a Redis sliding-window rate limit or raise 429 RATE_LIMITED."""
     now = time.time()
     window_start = now - window_seconds
+    reset_at = int(now + window_seconds)
     key = f"resolveai:ratelimit:{bucket}:{identifier}"
     member = f"{now:.6f}:{uuid.uuid4().hex[:8]}"
 
@@ -36,4 +47,14 @@ async def enforce_rate_limit(
             code="RATE_LIMITED",
             message="Too many requests. Please wait before trying again.",
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            details=[
+                {
+                    "bucket": bucket,
+                    "limit": max_requests,
+                    "retry_after_seconds": window_seconds,
+                }
+            ],
         )
+
+    remaining = max(0, max_requests - (current_count + 1))
+    return RateLimitResult(limit=max_requests, remaining=remaining, reset_at=reset_at)
