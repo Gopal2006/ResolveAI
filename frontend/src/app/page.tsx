@@ -4,7 +4,6 @@ import {
   ArrowRight,
   BookOpen,
   CheckCircle2,
-  ChevronDown,
   FileCheck2,
   FileText,
   Lock,
@@ -14,6 +13,7 @@ import {
 } from "@/components/icons";
 import { PublicNav, PublicFooter } from "@/components/layout/public-nav";
 import SpecularButton from "@/components/ui/specular-button";
+import { FaqAccordion } from "@/components/ui/faq-accordion";
 
 export const metadata: Metadata = {
   title: "ResolveAI — Know your rights. Find your way forward.",
@@ -471,21 +471,7 @@ export default function LandingPage() {
               </h2>
             </div>
 
-            <div className="divide-y divide-slate-200 border-y border-slate-200">
-              {faqs.map((item) => (
-                <details key={item.q} className="group py-4">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-medium text-slate-900">
-                    <span>{item.q}</span>
-                    <ChevronDown
-                      className="shrink-0 h-4 w-4 text-slate-400 transition-transform group-open:rotate-180"
-                    />
-                  </summary>
-                  <p className="mt-3 text-sm text-slate-600 leading-relaxed pr-8">
-                    {item.a}
-                  </p>
-                </details>
-              ))}
-            </div>
+            <FaqAccordion items={faqs} />
           </div>
         </section>
 
