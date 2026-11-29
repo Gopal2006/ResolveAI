@@ -13,7 +13,7 @@ import {
   AlertCircle,
   Trash2,
   RefreshCw,
-} from "lucide-react";
+} from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { Alert } from "@/components/ui/alert";
