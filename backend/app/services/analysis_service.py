@@ -82,22 +82,7 @@ async def start_case_analysis(
     )
 
 
-async def get_analysis_run(
-    db: AsyncSession, *, case_id: uuid.UUID, analysis_id: uuid.UUID
-) -> AnalysisRunResponse:
-    stmt = (
-        select(AnalysisRun)
-        .options(selectinload(AnalysisRun.findings).selectinload(Finding.citations))
-        .where(AnalysisRun.id == analysis_id, AnalysisRun.case_id == case_id)
-    )
-    run = (await db.execute(stmt)).scalar_one_or_none()
-    if run is None:
-        raise AppError(
-            code="ANALYSIS_NOT_FOUND",
-            message="The requested analysis run could not be found.",
-            status_code=status.HTTP_404_NOT_FOUND,
-        )
-
+def _serialize_analysis_run(run: AnalysisRun) -> AnalysisRunResponse:
     findings_resp: list[FindingResponse] | None = None
     if run.status == "succeeded":
         findings_resp = [
@@ -142,6 +127,39 @@ async def get_analysis_run(
         error_code=run.error_code,
         findings=findings_resp,
     )
+
+
+async def list_case_analyses(
+    db: AsyncSession, *, case_id: uuid.UUID
+) -> list[AnalysisRunResponse]:
+    """List analysis runs for a case, newest first."""
+    stmt = (
+        select(AnalysisRun)
+        .options(selectinload(AnalysisRun.findings).selectinload(Finding.citations))
+        .where(AnalysisRun.case_id == case_id)
+        .order_by(AnalysisRun.created_at.desc())
+    )
+    runs = (await db.execute(stmt)).scalars().all()
+    return [_serialize_analysis_run(r) for r in runs]
+
+
+async def get_analysis_run(
+    db: AsyncSession, *, case_id: uuid.UUID, analysis_id: uuid.UUID
+) -> AnalysisRunResponse:
+    stmt = (
+        select(AnalysisRun)
+        .options(selectinload(AnalysisRun.findings).selectinload(Finding.citations))
+        .where(AnalysisRun.id == analysis_id, AnalysisRun.case_id == case_id)
+    )
+    run = (await db.execute(stmt)).scalar_one_or_none()
+    if run is None:
+        raise AppError(
+            code="ANALYSIS_NOT_FOUND",
+            message="The requested analysis run could not be found.",
+            status_code=status.HTTP_404_NOT_FOUND,
+        )
+
+    return _serialize_analysis_run(run)
 
 
 async def resolve_analysis_citation(

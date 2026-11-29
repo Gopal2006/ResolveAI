@@ -125,9 +125,13 @@ async def update_case(
     )
     changed_fields: list[str] = []
     data = payload.model_dump(exclude_unset=True)
-    if "location" in data and data["location"] is not None:
-        data["location_state"] = payload.location_state
-        data["location_city"] = payload.location_city
+    if "location" in data:
+        if data["location"] is not None:
+            data["location_state"] = payload.location_state
+            data["location_city"] = payload.location_city
+        else:
+            data["location_state"] = None
+            data["location_city"] = None
 
     for field in editable_fields:
         if field in data:

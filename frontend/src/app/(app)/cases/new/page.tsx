@@ -5,7 +5,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { caseCreateSchema, type CaseCreateFormData } from "@/lib/schemas";
 import { cases as casesApi, ApiClientError } from "@/lib/api";
 import { useRouter } from "next/navigation";
-import { useState, type MouseEvent } from "react";
+import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select } from "@/components/ui/select";
@@ -54,7 +56,7 @@ const STEP_FIELDS: Record<number, (keyof CaseCreateFormData)[]> = {
 
 export default function NewCasePage() {
   const router = useRouter();
-  const [step, setStep] = useState(1);
+  const queryClient = useQueryClient();
   const [serverError, setServerError] = useState<string | null>(null);
 
   const {
@@ -81,6 +83,7 @@ export default function NewCasePage() {
             : undefined,
       };
       const created = await casesApi.create(payload);
+      await queryClient.invalidateQueries({ queryKey: ["cases"] });
       router.push(`/cases/${created.id}`);
     } catch (err) {
       if (err instanceof ApiClientError) {

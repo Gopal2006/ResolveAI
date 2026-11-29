@@ -16,6 +16,7 @@ class User(Base, TimestampMixin):
     email: Mapped[str] = mapped_column(String(320), unique=True, nullable=False, index=True)
     display_name: Mapped[str] = mapped_column(String(120), nullable=False)
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
+    role: Mapped[str] = mapped_column(String(32), default="consumer", nullable=False)
     status: Mapped[str] = mapped_column(String(32), default="active", nullable=False)
 
     cases = relationship("Case", back_populates="owner", cascade="all, delete-orphan")

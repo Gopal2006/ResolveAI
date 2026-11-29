@@ -120,13 +120,22 @@ export default function AnalysisPage({
     },
   });
 
+  const { data: analysesList, isLoading: listLoading } = useQuery({
+    queryKey: ["analyses", caseId],
+    queryFn: () =>
+      USE_MOCKS ? Promise.resolve([MOCK_ANALYSIS]) : analysisApi.list(caseId),
+    enabled: !analysisId,
+  });
+
+  const resolvedAnalysisId = analysisId ?? analysesList?.[0]?.id ?? null;
+
   const { data: analysisData, error: analysisError } = useQuery({
-    queryKey: ["analysis", caseId, analysisId],
+    queryKey: ["analysis", caseId, resolvedAnalysisId],
     queryFn: () =>
       USE_MOCKS
         ? Promise.resolve(MOCK_ANALYSIS)
-        : analysisApi.get(caseId, analysisId!),
-    enabled: !!analysisId,
+        : analysisApi.get(caseId, resolvedAnalysisId!),
+    enabled: !!resolvedAnalysisId,
     refetchInterval: (query) => {
       const data = query.state.data;
       if (!data) return 3000;
@@ -148,7 +157,7 @@ export default function AnalysisPage({
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {(!analysisId || analysisData?.status === "failed") && (
+          {(!resolvedAnalysisId || analysisData?.status === "failed") && (
             <Button
               onClick={() => startMutation.mutate()}
               isLoading={startMutation.isPending}
@@ -196,7 +205,7 @@ export default function AnalysisPage({
         </Alert>
       )}
 
-      {!analysisId && !startMutation.isPending && (
+      {!resolvedAnalysisId && !listLoading && !startMutation.isPending && (
         <div className="rounded-xl border border-dashed border-slate-200 p-12 text-center">
           <div className="flex h-14 w-14 items-center justify-center rounded-full bg-purple-50 mx-auto mb-4">
             <Sparkles size={24} className="text-purple-500" />

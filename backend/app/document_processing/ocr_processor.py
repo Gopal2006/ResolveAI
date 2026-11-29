@@ -6,7 +6,7 @@ import logging
 from dataclasses import dataclass
 from typing import Any
 
-import pytesseract
+import pytesseract  # type: ignore[import-untyped]
 from PIL import Image, ImageOps
 
 logger = logging.getLogger(__name__)

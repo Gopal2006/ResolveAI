@@ -30,6 +30,7 @@ class UserSummary(BaseModel):
     id: uuid.UUID
     email: EmailStr
     display_name: str
+    role: str = "consumer"
     status: str = "active"
 
 

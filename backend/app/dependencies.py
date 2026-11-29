@@ -1,5 +1,8 @@
 """Shared FastAPI dependencies for authentication, DB, Redis, and storage."""
 
+from collections.abc import Callable, Coroutine
+from typing import Any
+
 import jwt
 from fastapi import Depends, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -86,6 +89,25 @@ async def get_current_user(
             status_code=status.HTTP_401_UNAUTHORIZED,
         )
     return user
+
+
+def require_roles(
+    *allowed_roles: str,
+) -> Callable[..., Coroutine[Any, Any, User]]:
+    """Dependency factory enforcing role-based access control (RBAC)."""
+
+    async def _role_checker(
+        current_user: User = Depends(get_current_user),
+    ) -> User:
+        if current_user.role not in allowed_roles:
+            raise AppError(
+                code="INSUFFICIENT_PERMISSIONS",
+                message="You do not have permission to perform this action.",
+                status_code=status.HTTP_403_FORBIDDEN,
+            )
+        return current_user
+
+    return _role_checker
 
 
 def get_storage() -> StorageProvider:

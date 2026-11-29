@@ -26,7 +26,7 @@ def _set_auth_cookie(
         value=token,
         httponly=True,
         secure=settings.is_production,
-        samesite="lax",
+        samesite="none" if settings.is_production else "lax",
         max_age=max_age,
         path="/",
     )
@@ -56,6 +56,7 @@ async def register(
             id=user.id,
             email=user.email,
             display_name=user.display_name,
+            role=user.role,
             status=user.status,
         ),
         access_token=token,
@@ -86,6 +87,7 @@ async def login(
             id=user.id,
             email=user.email,
             display_name=user.display_name,
+            role=user.role,
             status=user.status,
         ),
         access_token=token,
@@ -118,5 +120,6 @@ async def me(current_user: User = Depends(get_current_user)) -> UserSummary:
         id=current_user.id,
         email=current_user.email,
         display_name=current_user.display_name,
+        role=current_user.role,
         status=current_user.status,
     )
