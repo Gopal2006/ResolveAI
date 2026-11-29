@@ -1,5 +1,10 @@
 # ResolveAI — Product UI/UX Design Specification
 
+> **Last implementation audit:** 2026-11-29
+> This document was updated to include every concrete, implemented design decision in the codebase. The *Implemented* callouts below represent final, committed decisions — not aspirational recommendations.
+
+---
+
 > **Purpose:** This document defines the product experience, visual language, interaction patterns, information architecture, and frontend quality bar for ResolveAI. It is the design source of truth for the frontend.
 >
 > **Product:** ResolveAI — an AI-assisted consumer-rights guidance and complaint-preparation platform.
@@ -126,6 +131,308 @@ Only show tabs that are supported by the current case and product implementation
 - Preserve a user's place when navigating back from a case detail or document.
 - Use breadcrumbs on deeper desktop pages, but avoid redundant breadcrumbs on simple mobile screens.
 - Use plain, familiar labels. Prefer “My cases” over “Case management”, “Documents” over “Evidence repository”, and “Next steps” over “Remediation workflow”.
+
+---
+
+---
+
+## 15. Implemented Design Decisions (source of truth)
+
+This section documents every concrete decision that is in the live codebase. All entries here supersede the general guidance above.
+
+---
+
+### 15.1 Tech stack
+
+| Concern | Choice | Location |
+|---|---|---|
+| Framework | Next.js 16 (App Router, Turbopack) | `frontend/` |
+| Language | TypeScript 5 (strict) | `tsconfig.json` |
+| Styling | Tailwind CSS v4 | `globals.css`, component files |
+| State/data fetching | TanStack React Query v5 | `QueryProvider` |
+| Form handling | React Hook Form + Zod | `lib/schemas.ts` |
+| Animation / class utilities | `class-variance-authority`, `clsx`, `tailwind-merge` | `lib/utils.ts` |
+| Package manager | pnpm | `packageManager: pnpm@12.15.0` |
+
+---
+
+### 15.2 Colour tokens — implemented
+
+Defined as CSS custom properties in `globals.css` and used consistently across all components:
+
+```css
+--background:        #F8FAFC   /* App canvas */
+--surface:           #FFFFFF   /* Cards, panels, menus */
+--surface-muted:     #F1F5F9   /* Subtle secondary surfaces */
+--foreground:        #111827   /* Main text */
+--muted-foreground:  #64748B   /* Supporting text */
+--border:            #E2E8F0   /* Dividers and outlines */
+--primary:           #3730A3   /* Indigo — primary actions, active states */
+--primary-hover:     #312E81   /* Indigo dark — hover */
+--primary-soft:      #EEF2FF   /* Indigo tint — subtle selected/active bg */
+--success:           #15803D   /* Green — completed / success */
+--warning:           #B45309   /* Amber — attention required */
+--danger:            #B91C1C   /* Red — destructive / error */
+--info:              #0369A1   /* Blue — informational state */
+```
+
+**Additional hardcoded values** (used inline in components, should be migrated to tokens):
+
+| Value | Usage |
+|---|---|
+| `#1E1B4B` | Active button press state (darkest indigo) |
+| `#0F172A` | Register impact panel background gradient start |
+| `#1E1B4B` | Register impact panel background gradient mid |
+| `#0F766E` | Register impact panel background gradient end (teal) |
+
+---
+
+### 15.3 Typography — implemented
+
+| Property | Value |
+|---|---|
+| Primary font | Geist Sans (via `next/font/google`) |
+| Monospace font | Geist Mono (via `next/font/google`) |
+| CSS variable | `--font-geist-sans`, `--font-geist-mono` |
+| Body smoothing | `-webkit-font-smoothing: antialiased`, `-moz-osx-font-smoothing: grayscale` |
+| Base font family | `var(--font-geist-sans)` on `body` |
+
+Fallback stack:
+```css
+"Geist", Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif
+```
+
+---
+
+### 15.4 Icon library — implemented
+
+**Icon library: lucide-react** (already a project dependency; `^1.81.0`).
+
+Icons are proxied through a thin barrel file at `src/components/icons/index.tsx` that re-exports each icon as a typed `forwardRef` SVG component. This keeps imports short (`@/components/icons`) and allows icon swaps without touching every consumer.
+
+**Rule: use `lucide-react` for all icons.** The `@hugeicons/react` package is not installed and must not be added. The `.agents/skills/better-icons` skill has been deleted.
+
+**Standard icon size:** 16 px for inline controls, 18–20 px for feature icons in cards, 20–24 px for empty states.
+
+**Stroke weight:** 2 px (lucide default) throughout.
+
+Icons currently exported from `src/components/icons/index.tsx`:
+
+`AlertCircle`, `AlertTriangle`, `ArrowLeft`, `ArrowRight`, `BookOpen`, `Building2`, `Calendar`, `Check`, `CheckCircle2`, `ChevronDown`, `ChevronLeft`, `ChevronRight`, `Clock`, `Copy`, `Eye`, `EyeOff`, `File`, `FileCheck2`, `FileEdit`, `FileQuestion`, `FileSearch`, `FileText`, `FolderOpen`, `HelpCircle`, `Info`, `LayoutDashboard`, `Lock`, `LogOut`, `MapPin`, `Menu`, `Pencil`, `Plus`, `Quote`, `RefreshCw`, `Scale`, `Search`, `ShieldCheck`, `Sparkles`, `Tag`, `Target`, `Trash2`, `Upload`, `User`, `X`
+
+---
+
+### 15.5 App layout and navigation — implemented
+
+#### Desktop sidebar
+
+- **Width:** 240 px (`w-60`), fixed left, full height
+- **Background:** `#FFFFFF`, `border-r border-slate-200`
+- **Logo area:** 32×32 px app icon + "ResolveAI" wordmark, padded `px-5 py-5`
+- **"New complaint" CTA:** full-width indigo button at top of nav, `bg-[#3730A3]`, 16 px `Plus` icon
+- **Nav items:** `LayoutDashboard` → Home (`/dashboard`), `FolderOpen` → My cases (`/cases`)
+- **Active nav:** `bg-[#EEF2FF] text-[#3730A3]`; inactive: `text-slate-600 hover:bg-slate-50`
+- **User profile:** initials avatar (`bg-[#EEF2FF] text-[#3730A3]`), name, email at bottom
+- **Sign out:** ghost button with `LogOut` icon, bottom of sidebar
+
+#### Mobile
+
+- **Top bar:** logo + hamburger `Menu` icon, `lg:hidden`
+- **Mobile drawer:** full-height `fixed inset-0 z-50` overlay with scrim, `w-72 max-w-full`
+- **Close:** `X` icon button, `Escape` key supported on public nav
+
+#### Case-level navigation
+
+Defined in `caseNavItems` (used by `CaseTabs`):
+- Documents (`FileText`)
+- Timeline (`Clock`)
+- AI Analysis (`Sparkles`)
+- Drafts (`FileText`)
+
+#### Breadcrumbs
+
+Rendered by `Breadcrumb` component in `nav.tsx`, `ChevronRight` separator, `text-sm text-slate-500`.
+
+---
+
+### 15.6 Public landing page — implemented
+
+**Route:** `/`
+
+**Nav links:** How it works (`/#how-it-works`), Features (`/#features`), About (`/#trust`), FAQ (`/#faq`) + Login + Get started CTA
+
+**Section order:**
+1. `PublicNav` — sticky, `bg-white border-b border-slate-200`
+2. Hero — white bg, 12-col grid, left text + right product preview card
+3. The problem — `#F8FAFC` bg, 2-col layout
+4. How it works (`#how-it-works`) — white bg, 5-col step cards
+5. Capabilities (`#features`) — `#F8FAFC` bg, 2×3 grid
+6. Trust (`#trust`) — white bg, 4-col grid
+7. Benefit statement — `#F8FAFC` bg, centred quote
+8. FAQ (`#faq`) — white bg, `<details>` accordion with `ChevronDown` rotation
+9. Final CTA — **`#3730A3` background**, white text
+10. `PublicFooter` — `bg-slate-50`, 3-col grid, legal disclaimer
+
+**Hero CTA ("Start a complaint"):** Replaced with `SpecularButton` component (WebGL specular-light effect):
+- `tint="#3730A3"`, `tintOpacity=0.96`, `textColor="#ffffff"`
+- `lineColor="#c7d2fe"` (indigo-200), `baseColor="#312E81"`
+- `size="md"`, `radius=10`, `followMouse`, `proximity=220`
+
+**Final CTA section ("Start a complaint" on indigo background):**
+- `SpecularButton` with `tint="#ffffff"`, `tintOpacity=0.96`, `textColor="#3730A3"`, `lineColor="#ffffff"`, `baseColor="#a5b4fc"`
+
+**Secondary CTA ("See how it works"):** Plain `<Link>` with `border border-slate-200 bg-white` styling.
+
+**Max content width:** `max-w-6xl` (`1152 px`) for all sections.
+
+---
+
+### 15.7 Authentication pages — implemented
+
+#### Register (`/register`)
+
+- **Layout:** 2-col on `lg`, left = form, right = `RegisterImpactPanel`
+- **Logo:** `/icon-192.png`, 32×32 px, rounded-lg
+- **Fields:** Display name, Email, Password (show/hide `Eye`/`EyeOff`), Confirm password, Terms checkbox
+- **Validation:** Zod (`registerSchema`) + React Hook Form, `onBlur` mode
+- **Submit button:** `Button` default variant (indigo), full-width, `isLoading` spinner
+- **Legal note:** "not legal advice" plain-text disclaimer inline
+
+#### `RegisterImpactPanel`
+
+- Dark gradient panel: `from-[#0F172A] via-[#1E1B4B] to-[#0F766E]`
+- Auto-advances slides every 6500 ms (pauses on hover/focus)
+- Respects `prefers-reduced-motion`
+- 3 slides: Case clarity · Consumer rights · Resolution-ready
+- Icon set: `FileSearch`, `Clock`, `Scale`, `ShieldCheck`, `Sparkles`, `CheckCircle2`
+- Carousel dots: teal active (`w-6 bg-teal-300`), inactive (`w-2 bg-white/35`)
+- Controls: `ChevronLeft`/`ChevronRight` ghost circle buttons
+
+---
+
+### 15.8 Application shell — implemented
+
+**Route group:** `(app)` with shared `layout.tsx`.
+
+Layout: flex row on `lg` (sidebar + main), flex column on mobile (top bar + main).
+
+Main content area: `flex-1 overflow-auto`, no max-width constraint at the shell level (each page controls its own `max-w`).
+
+---
+
+### 15.9 New case page — implemented
+
+**Route:** `/cases/new`
+
+Replaced the flat single-page form with a **4-step `Stepper` component**:
+
+| Step | Title | Fields |
+|---|---|---|
+| 1 | Overview | Title *, Category *, Product/service *, Model/identifier |
+| 2 | Parties | Seller name, Manufacturer name |
+| 3 | Date & Location | Purchase date, State (select), City |
+| 4 | Issue & Outcome | Issue description *, Requested outcome *, Info alert |
+
+**Stepper props used:** `theme="light"`, `accentColor="#3730A3"`, `radius=16`, `width="100%"`, `linear=false`.
+
+Steps 1 and 4 gate progression with `trigger()` validation before advancing. Cancel button in page header (not inside stepper).
+
+---
+
+### 15.10 Analysis page — implemented
+
+**Route:** `/cases/[caseId]/analysis`
+
+**Running state:** Replaced `LoadingSpinner` with `LatticeLoader`:
+- `pattern="orbit"`, `grid=3`, `shape="round"`
+- `color="#3730A3"`, `glow=true`, `glowColor="rgba(55,48,163,0.35)"`
+- `cellSize=8`, `gap=3`, `fontSize=15`, `showTimer=true`
+
+**Completed state:** Frozen `LatticeLoader` with `status="done"`:
+- `doneColor="#15803D"`, `cellSize=5`, `showTimer=false`
+
+---
+
+### 15.11 UI component catalogue — implemented
+
+| Component | File | Key design properties |
+|---|---|---|
+| `Button` | `ui/button.tsx` | CVA; variants: default (indigo), secondary, outline, ghost, destructive, link; sizes: sm/md/lg/icon; `isLoading` spins a `LoadingSpinner` |
+| `Input` | `ui/input.tsx` | Label above, hint below, error below hint; focus ring `ring-[#3730A3]`; h-10, rounded-lg |
+| `Textarea` | `ui/textarea.tsx` | Same style conventions as Input |
+| `Select` | `ui/select.tsx` | Same style conventions as Input |
+| `Badge` | `ui/badge.tsx` | Variants: default, blue (indigo), green, amber, red, purple, slate; pill shape |
+| `Card` | `ui/card.tsx` | `rounded-lg border border-slate-200 bg-white shadow-sm`; CardHeader, CardTitle, CardDescription, CardContent, CardFooter sub-components |
+| `Alert` | `ui/alert.tsx` | Variants: info (blue), success (green), warning (amber), error (red); icon left, text right |
+| `LoadingSpinner` | `ui/loading-spinner.tsx` | Sizes: sm/md/lg; `border-t-blue-600` spinner, `role="status"` |
+| `Toast` / `useToast` | `ui/toast.tsx` | Context-based; variants: info, success, warning, error |
+| `SpecularButton` | `ui/specular-button.tsx` | WebGL specular-light CTA button; supports `href` for Link usage; tuned to indigo brand palette |
+| `Stepper` / `Step` | `ui/stepper.tsx` | Animated multi-step form wizard; `theme="light"`, `accentColor` for brand; uses `lucide-react` icons |
+| `LatticeLoader` | `ui/lattice-loader.tsx` | Animated lattice progress indicator; replaces spinner on analysis page |
+
+---
+
+### 15.12 Shared layout components
+
+| Component | File | Purpose |
+|---|---|---|
+| `AppNav` | `layout/nav.tsx` | Authenticated sidebar + mobile drawer |
+| `Breadcrumb` | `layout/nav.tsx` | Page context trail |
+| `CaseTabs` | `layout/case-tabs.tsx` | Case-level tab strip |
+| `PublicNav` | `layout/public-nav.tsx` | Sticky public header + mobile fullscreen drawer |
+| `PublicFooter` | `layout/public-nav.tsx` | Footer with 3-col layout and legal notice |
+
+---
+
+### 15.13 Scrollbar styling — implemented
+
+```css
+scrollbar-width: thin;
+scrollbar-color: var(--border) transparent;
+/* WebKit */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+```
+
+---
+
+### 15.14 Global animation — implemented
+
+```css
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+```
+
+Used by `RegisterImpactPanel` slide transitions and other entrance animations.
+
+`prefers-reduced-motion` global override: sets all `animation-duration` and `transition-duration` to `0.01ms`.
+
+---
+
+### 15.15 App metadata — implemented
+
+| Property | Value |
+|---|---|
+| Default title | "ResolveAI — Consumer Rights Assistant" |
+| Title template | `%s \| ResolveAI` |
+| Description | "Evidence-first AI assistant to help Indian consumers…" |
+| Keywords | consumer rights, complaint, India, consumer protection |
+| Favicon sizes | 16, 32, 192, 512 px + Apple Touch (180 px) |
+| `lang` | `en` |
+
+---
+
+### 15.16 Project conventions — implemented
+
+- **Icons:** always from `lucide-react` via `@/components/icons` barrel. Never use `@hugeicons/react` or any other icon library.
+- **Styling:** Tailwind utility classes; CSS custom properties for brand tokens. No CSS modules. No styled-components.
+- **Routing:** Next.js App Router. Authenticated pages in `(app)` route group.
+- **API calls:** centralised in `lib/api.ts`. Mock flag `USE_MOCKS` for development.
+- **Form validation:** Zod schemas in `lib/schemas.ts`; React Hook Form for all forms.
+- **TypeScript:** strict mode; `any` is forbidden; CSS variable injection via `as CSSProperties` or `as unknown as CSSProperties`.
+- **Motion:** `SpecularButton` and `Stepper` use `requestAnimationFrame`-based animation. `LatticeLoader` uses CSS keyframes. All respect `prefers-reduced-motion`.
 
 ---
 

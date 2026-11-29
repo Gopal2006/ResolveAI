@@ -15,7 +15,7 @@ import {
   Clock,
   Sparkles,
   Plus,
-} from "lucide-react";
+} from "@/components/icons";
 import { useState } from "react";
 import { useAuth } from "@/contexts/auth";
 

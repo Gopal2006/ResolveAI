@@ -5,7 +5,7 @@ import { cases as casesApi } from "@/lib/api";
 import { USE_MOCKS } from "@/lib/api";
 import { MOCK_CASES } from "@/lib/mocks";
 import Link from "next/link";
-import { Plus, Search, FolderOpen } from "lucide-react";
+import { Plus, Search, FolderOpen } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";

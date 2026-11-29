@@ -9,16 +9,15 @@ import { MOCK_ANALYSIS } from "@/lib/mocks";
 import {
   Sparkles,
   AlertCircle,
-  CheckCircle2,
   HelpCircle,
   BookOpen,
   FileText,
   RefreshCw,
   FileEdit,
-} from "lucide-react";
+} from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { LoadingSpinner } from "@/components/ui/loading-spinner";
+import LatticeLoader from "@/components/ui/lattice-loader";
 import { Alert } from "@/components/ui/alert";
 import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/components/ui/toast";
@@ -218,17 +217,29 @@ export default function AnalysisPage({
 
       {(isRunning || startMutation.isPending) && (
         <Card>
-          <CardContent className="py-10 flex flex-col items-center gap-4">
-            <LoadingSpinner size="lg" />
-            <div className="text-center">
-              <p className="text-sm font-medium text-slate-900">
-                Analysis in progress
-              </p>
-              <p className="text-xs text-slate-500 mt-1">
-                Retrieving relevant legal provisions and reviewing your
-                evidence…
-              </p>
-            </div>
+          <CardContent className="py-12 flex flex-col items-center gap-4">
+            <LatticeLoader
+              status="working"
+              label="Analysing your case"
+              doneLabel="Analysis complete in"
+              errorLabel="Failed after"
+              pattern="orbit"
+              grid={3}
+              shape="round"
+              color="#3730A3"
+              doneColor="#15803D"
+              errorColor="#B91C1C"
+              cellSize={8}
+              gap={3}
+              fontSize={15}
+              glow
+              glowColor="rgba(55, 48, 163, 0.35)"
+              showTimer
+              className="text-slate-900"
+            />
+            <p className="text-xs text-slate-500 text-center max-w-sm">
+              Retrieving relevant legal provisions and reviewing your evidence…
+            </p>
           </CardContent>
         </Card>
       )}
@@ -245,8 +256,21 @@ export default function AnalysisPage({
       {analysisData?.status === "succeeded" && analysisData.findings && (
         <div className="space-y-4">
           <div className="flex items-center gap-2 text-sm text-slate-500">
-            <CheckCircle2 size={15} className="text-green-500" />
-            Analysis complete · {analysisData.findings.length} findings
+            <LatticeLoader
+              status="done"
+              doneLabel="Analysis complete"
+              pattern="orbit"
+              grid={3}
+              shape="round"
+              color="#3730A3"
+              doneColor="#15803D"
+              cellSize={5}
+              gap={2}
+              fontSize={14}
+              showTimer={false}
+              className="text-slate-700"
+            />
+            <span>· {analysisData.findings.length} findings</span>
           </div>
 
           {/* Legend */}

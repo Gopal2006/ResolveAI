@@ -6,7 +6,7 @@ import React, {
   useContext,
   useState,
 } from "react";
-import { CheckCircle2, AlertCircle, AlertTriangle, Info, X } from "lucide-react";
+import { CheckCircle2, AlertCircle, AlertTriangle, Info, X } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
 type ToastVariant = "success" | "error" | "warning" | "info";

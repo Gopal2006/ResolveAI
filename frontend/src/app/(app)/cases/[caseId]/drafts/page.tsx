@@ -12,7 +12,7 @@ import {
   Plus,
   RefreshCw,
   Sparkles,
-} from "lucide-react";
+} from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";

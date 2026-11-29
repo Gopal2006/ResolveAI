@@ -2,8 +2,9 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Menu, X } from "lucide-react";
+import { Menu, X, ArrowRight } from "@/components/icons";
 import Image from "next/image";
+import SpecularButton from "@/components/ui/specular-button";
 
 const navLinks = [
   { href: "/#how-it-works", label: "How it works" },
@@ -56,12 +57,26 @@ export function PublicNav() {
           >
             Login
           </Link>
-          <Link
+          <SpecularButton
             href="/register"
-            className="rounded-lg bg-[#3730A3] px-4 py-2 text-sm font-semibold text-white hover:bg-[#312E81] transition-colors"
+            size="sm"
+            radius={8}
+            tint="#3730A3"
+            tintOpacity={0.96}
+            textColor="#ffffff"
+            lineColor="#c7d2fe"
+            baseColor="#312E81"
+            intensity={1.1}
+            idleIntensity={0.4}
+            glow={0.85}
+            followMouse
+            proximity={180}
           >
             Get started
-          </Link>
+            <span className="specular-button__arrow" aria-hidden="true">
+              <ArrowRight className="h-3.5 w-3.5" />
+            </span>
+          </SpecularButton>
         </div>
 
         <button
@@ -119,13 +134,27 @@ export function PublicNav() {
             </nav>
 
             <div className="flex flex-col gap-3 pt-6 border-t border-slate-200">
-              <Link
+              <SpecularButton
                 href="/register"
+                size="sm"
+                radius={8}
+                tint="#3730A3"
+                tintOpacity={0.96}
+                textColor="#ffffff"
+                lineColor="#c7d2fe"
+                baseColor="#312E81"
+                intensity={1.1}
+                idleIntensity={0.4}
+                glow={0.85}
+                followMouse={false}
+                className="w-full justify-center"
                 onClick={() => setMobileOpen(false)}
-                className="w-full rounded-lg bg-[#3730A3] px-4 py-3 text-center text-sm font-semibold text-white hover:bg-[#312E81] transition-colors"
               >
                 Get started
-              </Link>
+                <span className="specular-button__arrow" aria-hidden="true">
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </span>
+              </SpecularButton>
               <Link
                 href="/login"
                 onClick={() => setMobileOpen(false)}

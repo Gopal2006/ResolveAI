@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import Image from "next/image";
 import {
   ArrowRight,
@@ -12,8 +11,9 @@ import {
   Search,
   ShieldCheck,
   Upload,
-} from "lucide-react";
+} from "@/components/icons";
 import { PublicNav, PublicFooter } from "@/components/layout/public-nav";
+import SpecularButton from "@/components/ui/specular-button";
 
 export const metadata: Metadata = {
   title: "ResolveAI — Know your rights. Find your way forward.",
@@ -189,19 +189,42 @@ export default function LandingPage() {
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3 mb-6">
-                  <Link
+                  <SpecularButton
                     href="/register"
-                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#3730A3] px-5 py-3 text-sm font-semibold text-white hover:bg-[#312E81] transition-colors"
+                    size="md"
+                    radius={10}
+                    tint="#3730A3"
+                    tintOpacity={0.96}
+                    textColor="#ffffff"
+                    lineColor="#c7d2fe"
+                    baseColor="#312E81"
+                    intensity={1.1}
+                    idleIntensity={0.4}
+                    glow={0.85}
+                    followMouse
+                    proximity={220}
                   >
                     Start a complaint
                     <ArrowRight size={16} />
-                  </Link>
-                  <Link
+                  </SpecularButton>
+                  <SpecularButton
                     href="/#how-it-works"
-                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+                    size="md"
+                    radius={10}
+                    tint="#64748B"
+                    tintOpacity={0.07}
+                    textColor="#374151"
+                    lineColor="#94a3b8"
+                    baseColor="#cbd5e1"
+                    intensity={0.9}
+                    idleIntensity={0.25}
+                    glow={0.5}
+                    followMouse
+                    proximity={200}
+                    style={{ border: "1px solid #e2e8f0" }}
                   >
                     See how it works
-                  </Link>
+                  </SpecularButton>
                 </div>
 
                 <p className="text-xs text-slate-500">
@@ -454,8 +477,7 @@ export default function LandingPage() {
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-medium text-slate-900">
                     <span>{item.q}</span>
                     <ChevronDown
-                      size={18}
-                      className="shrink-0 text-slate-400 transition-transform group-open:rotate-180"
+                      className="shrink-0 h-4 w-4 text-slate-400 transition-transform group-open:rotate-180"
                     />
                   </summary>
                   <p className="mt-3 text-sm text-slate-600 leading-relaxed pr-8">
@@ -476,13 +498,25 @@ export default function LandingPage() {
             <p className="text-base text-indigo-100 max-w-xl mx-auto mb-8 [text-wrap:pretty]">
               Create a private case workspace, upload your documents, and see what ResolveAI finds.
             </p>
-            <Link
+            <SpecularButton
               href="/register"
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-white px-6 py-3 text-sm font-semibold text-[#3730A3] hover:bg-indigo-50 transition-colors"
+              size="md"
+              radius={10}
+              tint="#ffffff"
+              tintOpacity={0.96}
+              textColor="#3730A3"
+              lineColor="#ffffff"
+              baseColor="#a5b4fc"
+              intensity={1}
+              idleIntensity={0.35}
+              glow={0.9}
+              followMouse
+              proximity={220}
+              className="px-6"
             >
               Start a complaint
               <ArrowRight size={16} />
-            </Link>
+            </SpecularButton>
           </div>
         </section>
       </main>
